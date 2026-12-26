@@ -52,6 +52,7 @@ Obsidianの公式プラグイン一覧には登録していません。次のど
 ### 手動でインストールする
 
 1. [Releases](https://github.com/cozy51/obsidian-pdf-plus-enhanced/releases/latest) を開き、`main.js`、`manifest.json`、`styles.css` の3つをダウンロードします。
+   Releasesにまだ何もない場合は、[このリポジトリのファイル一覧](https://github.com/cozy51/obsidian-pdf-plus-enhanced)にある同じ名前の3つのファイルを使ってください。
 2. 保管庫のフォルダーを開き、`.obsidian/plugins/` の中に `pdf-plus-enhanced` というフォルダーを作ります。
    `.obsidian` は隠しフォルダーです。表示されない場合は、隠しファイルを表示する設定にしてください。
 3. ダウンロードした3つのファイルを、そのフォルダーに入れます。
