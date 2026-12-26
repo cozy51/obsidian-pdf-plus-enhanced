@@ -1,7 +1,6 @@
-- [ ] I have read the [CONTRIBUTING.md](../CONTRIBUTING.md) guidelines.
+### 変更内容
 
----
+### 確認したこと
 
-### Description
-<!-- Please describe the changes in this PR. -->
-
+- [ ] `pnpm build` `pnpm lint` `pnpm test` `pnpm i18n:check` が通る
+- [ ] Obsidianで動作を確認した
