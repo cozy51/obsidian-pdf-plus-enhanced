@@ -22,6 +22,8 @@ import { Speech } from './speech';
 import * as utils from 'utils';
 import { DummyFileManager } from './dummy-file-manager';
 import { RenderParameters } from 'pdfjs-dist/types/src/display/api';
+import { t } from 'i18n';
+import { ENHANCED_REPO } from 'enhanced';
 
 
 type OptionalRenderParameters = Omit<RenderParameters, 'canvas' | 'canvasContext' | 'viewport' | 'transform'>
@@ -841,7 +843,7 @@ export class PDFPlusLib {
             return await PDFDocument.load(buffer, { ignoreEncryption: readonly });
         } catch (e) {
             if (e instanceof EncryptedPDFError) {
-                new Notice(`${this.plugin.manifest.name}: The PDF file is encrypted. This plugin currently does not support editing encrypted PDF files.`, 8);
+                new Notice(`${this.plugin.manifest.name}: ${t('The PDF file is encrypted. This plugin currently does not support editing encrypted PDF files.')}`, 8000);
             }
             throw e;
         }
@@ -1074,7 +1076,7 @@ export class PDFPlusLib {
 
         if (file instanceof TFile) {
             if (!existOk) {
-                new Notice(`${this.plugin.manifest.name}: File already exists: ${path}`);
+                new Notice(`${this.plugin.manifest.name}: ${t('File already exists: %{path}', { path })}`);
             }
             if (typeof data === 'string') {
                 await this.app.vault.modify(file, data);
@@ -1113,7 +1115,7 @@ export class PDFPlusLib {
         detail: string;
     }> {
         const { result: response, error: requestError } = await tryCatchAsync(requestUrl({
-            url: 'https://api.github.com/repos/ryotaushio/obsidian-pdf-plus/releases?per_page=10&page=1',
+            url: `https://api.github.com/repos/${ENHANCED_REPO}/releases?per_page=10&page=1`,
             headers: {
                 accept: 'application/vnd.github+json',
                 'X-GitHub-Api-Version': '2022-11-28',

@@ -5,6 +5,7 @@ import { PDFPlusTemplateProcessor } from 'template';
 import { encodeLinktext, getOffsetInTextLayerNode, getTextLayerInfo, getTextLayerNode, paramsToSubpath, parsePDFSubpath, subpathToParams } from 'utils';
 import { Canvas, PDFOutlineTreeNode, PDFViewerChild, Rect } from 'typings';
 import { ColorPalette } from 'color-palette';
+import { t } from 'i18n';
 
 
 export type AutoFocusTarget =
@@ -146,7 +147,7 @@ export class copyLinkLib extends PDFPlusLibSubmodule {
                 .trim();
         } catch (err) {
             console.error(err);
-            new Notice(`${this.plugin.manifest.name}: Display text format is invalid. Error: ${err.message}`, 3000);
+            new Notice(`${this.plugin.manifest.name}: ${t('Display text format is invalid. Error: %{message}', { message: err.message })}`, 3000);
         }
     }
 
@@ -280,7 +281,7 @@ export class copyLinkLib extends PDFPlusLibSubmodule {
                     this.onCopyFinish(evaluated);
 
                     const palette = this.lib.getColorPaletteFromChild(child);
-                    palette?.setStatus('Link copied', this.statusDurationMs);
+                    palette?.setStatus(t('Link copied'), this.statusDurationMs);
                     this.autoFocusOrAutoPaste(evaluated, autoPaste, palette ?? undefined);
 
                     // TODO: Needs refactor
@@ -332,7 +333,7 @@ export class copyLinkLib extends PDFPlusLibSubmodule {
 
                     const palette = this.lib.getColorPaletteFromChild(child);
                     // This can be redundant because the copy button already shows the status.
-                    if (shouldShowStatus) palette?.setStatus('Link copied', this.statusDurationMs);
+                    if (shouldShowStatus) palette?.setStatus(t('Link copied'), this.statusDurationMs);
                     this.autoFocusOrAutoPaste(evaluated, autoPaste, palette ?? undefined);
 
                     // TODO: Needs refactor
@@ -356,7 +357,7 @@ export class copyLinkLib extends PDFPlusLibSubmodule {
                 this.onCopyFinish(evaluated);
 
                 const palette = this.lib.getColorPaletteFromChild(child);
-                palette?.setStatus('Link copied', this.statusDurationMs);
+                palette?.setStatus(t('Link copied'), this.statusDurationMs);
                 this.autoFocusOrAutoPaste(evaluated, autoPaste, palette ?? undefined);
             })();
         }
@@ -376,7 +377,7 @@ export class copyLinkLib extends PDFPlusLibSubmodule {
 
         if (!checking) {
             const palette = this.lib.getColorPaletteAssociatedWithSelection();
-            palette?.setStatus('Writing highlight annotation into file...', 10000);
+            palette?.setStatus(t('Writing highlight annotation into file...'), 10000);
             this.lib.highlight.writeFile.addTextMarkupAnnotationToSelection(
                 this.settings.selectionBacklinkVisualizeStyle === 'highlight' ? 'Highlight' : 'Underline',
                 colorName
@@ -391,7 +392,7 @@ export class copyLinkLib extends PDFPlusLibSubmodule {
                         // After the file modification, the PDF viewer DOM is reloaded, so we need to 
                         // get the new DOM to access the newly loaded color palette instance.
                         const newPalette = this.lib.getColorPaletteFromChild(child);
-                        newPalette?.setStatus('Link copied', this.statusDurationMs);
+                        newPalette?.setStatus(t('Link copied'), this.statusDurationMs);
                         const { r, g, b } = this.plugin.domManager.getRgb(colorName);
                         this.copyLinkToAnnotationWithGivenTextAndFile(text, file, child, false, templates, page, annotationID, `${r}, ${g}, ${b}`, autoPaste);
 
@@ -419,7 +420,7 @@ export class copyLinkLib extends PDFPlusLibSubmodule {
         const palette = this.lib.getColorPaletteFromChild(child);
 
         if (rect.some((coord) => isNaN(coord))) {
-            palette?.setStatus('Invalid selection', this.statusDurationMs);
+            palette?.setStatus(t('Invalid selection'), this.statusDurationMs);
             return false;
         }
 
@@ -480,7 +481,7 @@ export class copyLinkLib extends PDFPlusLibSubmodule {
 
                 this.plugin.lastCopiedDestInfo = { file, destArray: [pageNumber - 1, 'FitR', ...rect] };
 
-                palette?.setStatus('Link copied', this.statusDurationMs);
+                palette?.setStatus(t('Link copied'), this.statusDurationMs);
                 await this.autoFocusOrAutoPaste(text, autoPaste, palette ?? undefined);
             })();
         }
@@ -501,7 +502,7 @@ export class copyLinkLib extends PDFPlusLibSubmodule {
             (async () => {
                 await navigator.clipboard.writeText(link);
                 this.onCopyFinish(link);
-                palette?.setStatus('Link copied', this.statusDurationMs);
+                palette?.setStatus(t('Link copied'), this.statusDurationMs);
                 await this.autoFocusOrAutoPaste(link, autoPaste, palette ?? undefined);
             })();
         }
@@ -566,7 +567,7 @@ export class copyLinkLib extends PDFPlusLibSubmodule {
 
         const command = this.app.commands.findCommand(this.settings.commandToExecuteWhenTargetNotIdentified);
         if (!command) {
-            new Notice(`${this.plugin.manifest.name}: Command "${this.settings.commandToExecuteWhenTargetNotIdentified}" was not found. Please update the "Command to execute when pasting a link for the first time with auto-focus or auto-paste" setting.`);
+            new Notice(`${this.plugin.manifest.name}: ${t('Command "%{commandToExecuteWhenTargetNotIdentified}" was not found. Please update the "Command to execute when pasting a link for the first time with auto-focus or auto-paste" setting.', { commandToExecuteWhenTargetNotIdentified: this.settings.commandToExecuteWhenTargetNotIdentified })}`);
             return false;
         }
 
@@ -600,15 +601,15 @@ export class copyLinkLib extends PDFPlusLibSubmodule {
             // However, for commands such as "Quick switcher: Open quick switcher", the file-open will be triggered after a long time.
             activeWindow.setTimeout(() => {
                 if (!isResolved) {
-                    const { noticeEl } = new Notice(`${this.plugin.manifest.name}: Could not find the auto-paste target markdown file within ${this.settings.autoPasteTargetDialogTimeoutSec} seconds.`);
-                    noticeEl.appendText(' Click ');
-                    noticeEl.createEl('a', { text: 'here' }, (anchorEl) => {
+                    const { noticeEl } = new Notice(`${this.plugin.manifest.name}: ${t('Could not find the auto-paste target markdown file within %{autoPasteTargetDialogTimeoutSec} seconds.', { autoPasteTargetDialogTimeoutSec: this.settings.autoPasteTargetDialogTimeoutSec })}`);
+                    noticeEl.appendText(t(' Click '));
+                    noticeEl.createEl('a', { text: t('here') }, (anchorEl) => {
                         anchorEl.addEventListener('click', () => {
                             this.plugin.openSettingTab()
                                 .scrollTo('autoPasteTargetDialogTimeoutSec');
                         });
                     });
-                    noticeEl.appendText(' to change the timeout duration.');
+                    noticeEl.appendText(t(' to change the timeout duration.'));
 
                     this.app.workspace.offref(eventRef);
                     resolve(false);
@@ -642,7 +643,7 @@ export class copyLinkLib extends PDFPlusLibSubmodule {
 
         const command = this.app.commands.findCommand(this.settings.commandToExecuteWhenTargetNotIdentified);
         if (!command) {
-            new Notice(`${this.plugin.manifest.name}: Command "${this.settings.commandToExecuteWhenTargetNotIdentified}" was not found. Please update the "Command to execute when pasting a link for the first time with auto-focus or auto-paste" setting.`);
+            new Notice(`${this.plugin.manifest.name}: ${t('Command "%{commandToExecuteWhenTargetNotIdentified}" was not found. Please update the "Command to execute when pasting a link for the first time with auto-focus or auto-paste" setting.', { commandToExecuteWhenTargetNotIdentified: this.settings.commandToExecuteWhenTargetNotIdentified })}`);
             return false;
         }
 
@@ -877,18 +878,18 @@ export class copyLinkLib extends PDFPlusLibSubmodule {
         if (autoPaste || this.settings.autoPaste) {
             const success = await this.autoPaste(evaluated);
             if (success) {
-                palette?.setStatus('Link copied & pasted', this.statusDurationMs);
+                palette?.setStatus(t('Link copied & pasted'), this.statusDurationMs);
                 if (!this.settings.focusEditorAfterAutoPaste && this.settings.clearSelectionAfterAutoPaste) {
                     const selection = activeWindow.getSelection();
                     if (selection && this.lib.copyLink.getPageAndTextRangeFromSelection(selection)) {
                         selection.empty();
                     }
                 }
-            } else palette?.setStatus('Link copied but paste target not identified', this.statusDurationMs);
+            } else palette?.setStatus(t('Link copied but paste target not identified'), this.statusDurationMs);
         } else {
             if (this.settings.autoFocus) {
                 const success = await this.autoFocus();
-                if (!success) palette?.setStatus('Link copied but paste target not identified', this.statusDurationMs);
+                if (!success) palette?.setStatus(t('Link copied but paste target not identified'), this.statusDurationMs);
             }
         }
     }

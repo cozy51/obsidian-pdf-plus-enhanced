@@ -3,6 +3,7 @@ import { ButtonComponent, Notice, setTooltip, type App, type TFile } from 'obsid
 import type PDFPlus from 'main';
 import { PDFPlusModal } from 'modals';
 import { hookInternalLinkMouseEventHandlers } from 'utils';
+import { t } from 'i18n';
 
 
 type Link = { path: string };
@@ -119,7 +120,7 @@ export class DataviewInlineFieldsModal extends PDFPlusModal {
         });
 
         const propertyName = this.plugin.settings.proxyMDProperty;
-        this.setTitle(`${this.plugin.manifest.name}: About the "${propertyName}" Dataview inline fields`);
+        this.setTitle(`${this.plugin.manifest.name}: ${t('About the "%{propertyName}" Dataview inline fields', { propertyName })}`);
         this.renderContent();
         this.renderButtons();
     }
@@ -129,26 +130,26 @@ export class DataviewInlineFieldsModal extends PDFPlusModal {
 
         this.contentEl.createEl('p', {
             text: createFragment((el) => el.append(
-                'For the ',
+                t('For the '),
                 createEl('a', {
-                    text: '"Property to associate a markdown file to a PDF file"'
+                    text: t('"Property to associate a markdown file to a PDF file"')
                 }, (a) => {
                     a.onclick = () => {
                         this.plugin.openSettingTab().scrollTo('proxyMDProperty');
                     };
-                    setTooltip(a, 'Open in PDF++ settings', { placement: 'top' });
+                    setTooltip(a, t('Open in PDF++ settings'), { placement: 'top' });
                 }),
-                ' setting, ',
+                t(' setting, '),
                 createEl('a', { text: 'Dataview', href: 'obsidian://show-plugin?id=dataview' }),
-                `'s inline field syntax such as `,
+                t('\'s inline field syntax such as '),
                 createEl('code', { text: `${propertyName}:: [[file.pdf]]` }),
-                ` is supported for the time being, but `,
+                t(' is supported for the time being, but '),
                 createSpan({
-                    text: 'it is deprecated and will likely not work in the future',
+                    text: t('it is deprecated and will likely not work in the future'),
                 }, (span) => span.setCssStyles({
                     color: 'var(--text-warning)',
                 })),
-                '.',
+                t('.'),
             )),
         });
 
@@ -157,25 +158,25 @@ export class DataviewInlineFieldsModal extends PDFPlusModal {
         const files = this.filesWithInlineFields;
         if (files.length === 0) {
             this.contentEl.createEl('p', {
-                text: `No "${propertyName}" inline fields detected. You're good to go!`,
+                text: t('No "%{propertyName}" inline fields detected. You\'re good to go!', { propertyName }),
             });
             return;
         }
 
         this.contentEl.createEl('p', {
             text: createFragment((el) => el.append(
-                (files.length >= 2 ? 'The following files seem to have ' : 'The following file seems to have '),
-                `"${propertyName}" inline fields.`,
+                (files.length >= 2 ? t('The following files seem to have ') : t('The following file seems to have ')),
+                t('"%{propertyName}" inline fields.', { propertyName }),
                 createEl('br'),
-                'Please consider moving these inline fields to the ',
+                t('Please consider moving these inline fields to the '),
                 createEl('a', {
-                    text: 'properties (YAML frontmatter)',
+                    text: t('properties (YAML frontmatter)'),
                     href: 'https://help.obsidian.md/properties',
                     cls: 'external-link',
                 }, (a) => {
                     setTooltip(a, 'https://help.obsidian.md/properties', { placement: 'top' });
                 }),
-                ' instead.',
+                t(' instead.'),
             )),
         });
 
@@ -208,7 +209,7 @@ export class DataviewInlineFieldsModal extends PDFPlusModal {
 
         if (files.length > 0) {
             this.contentEl.createEl('p', {
-                text: `To display this modal again, run the "${this.plugin.lib.commands.getCommand('open-dataview-inline-fields-modal').name}" command.`
+                text: t('To display this modal again, run the "%{command}" command.', { command: this.plugin.lib.commands.getCommand('open-dataview-inline-fields-modal').name })
             });
         } else {
             this.plugin.requiresDataviewInlineFieldsMigration = false;
@@ -220,7 +221,7 @@ export class DataviewInlineFieldsModal extends PDFPlusModal {
         this.contentEl.createDiv('modal-button-container', (el) => {
             if (files.length > 0) {
                 new ButtonComponent(el)
-                    .setButtonText(files.length >= 2 ? 'Copy links as markdown' : 'Copy link as markdown')
+                    .setButtonText(files.length >= 2 ? t('Copy links as markdown') : t('Copy link as markdown'))
                     .setCta()
                     .onClick(async () => {
                         const text =
@@ -228,11 +229,11 @@ export class DataviewInlineFieldsModal extends PDFPlusModal {
                                 files.map((file) => '- ' + this.app.fileManager.generateMarkdownLink(file, '')).join('\n') :
                                 this.app.fileManager.generateMarkdownLink(files[0], '');
                         await navigator.clipboard.writeText(text);
-                        new Notice(`${this.plugin.manifest.name}: Copied!`);
+                        new Notice(`${this.plugin.manifest.name}: ${t('Copied!')}`);
                     });
             }
             new ButtonComponent(el)
-                .setButtonText('Close')
+                .setButtonText(t('Close'))
                 .onClick(() => {
                     this.close();
                 });

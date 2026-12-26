@@ -11,6 +11,7 @@ import PDFPlus from 'main';
 import { PDFPlusModal } from 'modals';
 import { PAGE_LABEL_NUMBERING_STYLES, PDFPageLabelDict, PDFPageLabels, isPageLabelNumberingStyle } from 'lib/page-labels';
 import { getModifierNameInPlatform } from 'utils';
+import { t } from 'i18n';
 
 
 abstract class PDFPageLabelModal extends PDFPlusModal {
@@ -53,10 +54,10 @@ class PDFPageLabelSettingsForRange {
 
     addNumberingStyleSetting() {
         this.addSetting()
-            .setName('Numbering Style')
+            .setName(t('Numbering Style'))
             .addDropdown((dropdown) => {
                 dropdown
-                    .addOptions({ ...PAGE_LABEL_NUMBERING_STYLES, None: 'None' })
+                    .addOptions({ ...PAGE_LABEL_NUMBERING_STYLES, None: t('None') })
                     .setValue(this.dict.style ?? 'None')
                     .onChange((value) => {
                         if (isPageLabelNumberingStyle(value)) this.dict.style = value;
@@ -67,7 +68,7 @@ class PDFPageLabelSettingsForRange {
 
     addStartSetting() {
         this.addSetting()
-            .setName('Start counting from')
+            .setName(t('Start counting from'))
             .addText((text) => {
                 text.inputEl.type = 'number';
                 if (this.dict.start !== undefined) text.setValue('' + this.dict.start);
@@ -88,7 +89,7 @@ class PDFPageLabelSettingsForRange {
 
     addPrefixSetting() {
         return this.addSetting()
-            .setName('Prefix')
+            .setName(t('Prefix'))
             .addText((text) => {
                 text.setValue(this.dict.prefix ?? '')
                     .onChange((value) => {
@@ -106,7 +107,7 @@ export class PDFPageLabelEditModal extends PDFPageLabelModal {
     async onOpen() {
         super.onOpen();
 
-        this.titleEl.setText(`${this.plugin.manifest.name}: edit page labels`);
+        this.titleEl.setText(`${this.plugin.manifest.name}: ${t('edit page labels')}`);
         new Setting(this.contentEl)
             .then((setting) => {
                 MarkdownRenderer.render(
@@ -124,7 +125,7 @@ export class PDFPageLabelEditModal extends PDFPageLabelModal {
 
         this.controlEl.createDiv({
             cls: 'page-labels-loading',
-            text: 'Loading...'
+            text: t('Loading...')
         });
 
         await this.docLoadingPromise;
@@ -145,11 +146,11 @@ export class PDFPageLabelEditModal extends PDFPageLabelModal {
         this.controlEl.empty();
 
         if (pageLabels === null || pageLabels.rangeCount() === 0) {
-            this.addHeading(this.controlEl, 'No page labels found', 'lucide-info')
-                .setDesc('This PDF document does not have any page labels.')
+            this.addHeading(this.controlEl, t('No page labels found'), 'lucide-info')
+                .setDesc(t('This PDF document does not have any page labels.'))
                 .addButton((button) => {
                     button
-                        .setButtonText('Create')
+                        .setButtonText(t('Create'))
                         .setCta()
                         .onClick(() => {
                             this.pageLabels = PDFPageLabels.createEmpty(doc);
@@ -159,7 +160,7 @@ export class PDFPageLabelEditModal extends PDFPageLabelModal {
                 })
                 .addButton((button) => {
                     button
-                        .setButtonText('Cancel')
+                        .setButtonText(t('Cancel'))
                         .onClick(() => this.close());
                 });
 
@@ -177,12 +178,12 @@ export class PDFPageLabelEditModal extends PDFPageLabelModal {
             const afterNextRange = pageLabels.ranges[i + 2];
             const pageTo = pageLabels.getEndOfRange(i);
 
-            this.addHeading(rangeEl, `Page ${range.pageFrom}–${pageTo}`, 'lucide-arrow-down-01')
+            this.addHeading(rangeEl, t('Page %{pageFrom}–%{pageTo}', { pageFrom: range.pageFrom, pageTo }), 'lucide-arrow-down-01')
                 .then((setting) => {
                     if (pageTo > range.pageFrom) {
                         setting.addExtraButton((button) => {
                             button.setIcon('lucide-separator-horizontal')
-                                .setTooltip('Divide this labeling range')
+                                .setTooltip(t('Divide this labeling range'))
                                 .onClick(() => {
                                     pageLabels.divideRangeAtPage(range.pageFrom + 1, false);
                                     this.redisplay();
@@ -192,7 +193,7 @@ export class PDFPageLabelEditModal extends PDFPageLabelModal {
                 })
                 .addExtraButton((button) => {
                     button.setIcon('lucide-x')
-                        .setTooltip('Label the pages in this range continuing from the previous range')
+                        .setTooltip(t('Label the pages in this range continuing from the previous range'))
                         .onClick(() => {
                             pageLabels.removeRange(i);
                             this.redisplay();
@@ -200,9 +201,9 @@ export class PDFPageLabelEditModal extends PDFPageLabelModal {
                 });
 
             new Setting(rangeEl)
-                .setName('From')
-                .setDesc('The index of the first page in this range.')
-                .then((setting) => setting.controlEl.appendText('Page'))
+                .setName(t('From'))
+                .setDesc(t('The index of the first page in this range.'))
+                .then((setting) => setting.controlEl.appendText(t('Page')))
                 .addText((text) => {
                     text.inputEl.type = 'number';
                     text.setValue('' + range.pageFrom)
@@ -223,9 +224,9 @@ export class PDFPageLabelEditModal extends PDFPageLabelModal {
 
 
             new Setting(rangeEl)
-                .setName('To')
-                .setDesc('The index of the last page in this range.')
-                .then((setting) => setting.controlEl.appendText('Page'))
+                .setName(t('To'))
+                .setDesc(t('The index of the last page in this range.'))
+                .then((setting) => setting.controlEl.appendText(t('Page')))
                 .addText((text) => {
                     text.inputEl.type = 'number';
                     text.setValue('' + pageTo)
@@ -243,7 +244,7 @@ export class PDFPageLabelEditModal extends PDFPageLabelModal {
                         .setDisabled(i === pageLabels.ranges.length - 1)
                         .then((text) => {
                             if (text.disabled) {
-                                setTooltip(text.inputEl, 'The last range cannot be extended.');
+                                setTooltip(text.inputEl, t('The last range cannot be extended.'));
                             }
                         });
                     text.inputEl.addEventListener('blur', () => this.redisplay(), { once: true });
@@ -268,7 +269,7 @@ export class PDFPageLabelEditModal extends PDFPageLabelModal {
     addPreviewButton(setting: Setting, page: number) {
         return setting.addExtraButton((button) => {
             button.setIcon('lucide-message-square')
-                .setTooltip(`Hover${this.plugin.requireModKeyForLinkHover() ? ('+' + getModifierNameInPlatform('Mod').toLowerCase()) : ''} to preview`)
+                .setTooltip(t('Hover%{modKey} to preview', { modKey: this.plugin.requireModKeyForLinkHover() ? ('+' + getModifierNameInPlatform('Mod').toLowerCase()) : '' }))
                 .then((button) => {
                     this.component.registerDomEvent(button.extraSettingsEl, 'mouseover', (event) => {
                         this.app.workspace.trigger('hover-link', {
@@ -288,7 +289,7 @@ export class PDFPageLabelEditModal extends PDFPageLabelModal {
             ?? new Setting(this.contentEl)
                 .addButton((button) => {
                     button
-                        .setButtonText('Save')
+                        .setButtonText(t('Save'))
                         .setCta()
                         .onClick(async () => {
                             if (this.pageLabels && this.doc) {
@@ -297,14 +298,14 @@ export class PDFPageLabelEditModal extends PDFPageLabelModal {
                                 } else PDFPageLabels.removeFromDocument(this.doc);
                                 await this.app.vault.modifyBinary(this.file, await this.doc.save());
                             } else {
-                                new Notice(`${this.plugin.manifest.name}: Something went wrong.`);
+                                new Notice(`${this.plugin.manifest.name}: ${t('Something went wrong.')}`);
                             }
                             this.close();
                         });
                 })
                 .addButton((button) => {
                     button
-                        .setButtonText('Cancel')
+                        .setButtonText(t('Cancel'))
                         .onClick(() => this.close());
                 })
                 .then((setting) => {

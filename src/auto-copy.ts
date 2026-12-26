@@ -2,6 +2,7 @@ import { Menu } from 'obsidian';
 
 import PDFPlus from 'main';
 import { PDFPlusComponent } from 'lib/component';
+import { t } from 'i18n';
 
 
 export class AutoCopyMode extends PDFPlusComponent {
@@ -15,7 +16,7 @@ export class AutoCopyMode extends PDFPlusComponent {
             this.iconEl = plugin.settings.autoCopyToggleRibbonIcon
                 ? plugin.addRibbonIcon(
                     this.settings.autoCopyIconName,
-                    `${plugin.manifest.name}: Toggle auto-copy`,
+                    `${plugin.manifest.name}: ${t('Toggle auto-copy')}`,
                     () => {
                         if (!menuShown) this.toggle();
                     }
@@ -28,7 +29,7 @@ export class AutoCopyMode extends PDFPlusComponent {
                     const menu = new Menu();
                     menu.addItem((item) => {
                         item.setIcon('lucide-settings')
-                            .setTitle('Customize...')
+                            .setTitle(t('Customize...'))
                             .onClick(() => {
                                 this.plugin.openSettingTab().scrollToHeading('auto-copy');
                             });

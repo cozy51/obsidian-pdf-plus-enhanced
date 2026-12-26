@@ -1,16 +1,18 @@
 /* @settings
 
-name: PDF++
+name: PDF++ Enhanced
 id: pdf-plus
 settings:
     - 
         id: pdf-highlight
         title: Highlights
+        title.ja: ハイライト
         type: heading
         level: 2
     -
         id: pdf-plus-highlight-opacity
         title: Highlight opacity
+        title.ja: ハイライトの不透明度
         type: variable-number-slider
         min: 0
         max: 1
@@ -19,7 +21,9 @@ settings:
     -
         id: pdf-plus-highlight-padding-vertical-em
         title: Highlight padding (top & bottom)
+        title.ja: ハイライトの余白（上下）
         description: Boldness of highlights (em)
+        description.ja: ハイライトの太さ（em）
         type: variable-number-slider
         min: 0
         max: 1
@@ -29,7 +33,9 @@ settings:
     -
         id: pdf-plus-highlight-padding-horizontal-em
         title: Highlight padding (left & right)
+        title.ja: ハイライトの余白（左右）
         description: Boldness of highlights (em)
+        description.ja: ハイライトの太さ（em）
         type: variable-number-slider
         min: 0
         max: 1
@@ -39,7 +45,9 @@ settings:
     -
         id: pdf-plus-highlight-border-radius
         title: Highlight edge roundness
+        title.ja: ハイライトの角の丸み
         description: Radius of the highlight edge (em). 0 for sharp edges and 0.5 for rounded edges.
+        description.ja: ハイライトの角の半径（em）。0で角ばった形、0.5で丸い形になります。
         type: variable-number-slider
         min: 0
         max: 0.5
@@ -49,11 +57,13 @@ settings:
     - 
         id: pdf-rect
         title: Rectanglular selection
+        title.ja: 矩形選択範囲
         type: heading
         level: 2
     -
         id: pdf-plus-rect-highlight-opacity
         title: Rectangle highlight opacity
+        title.ja: 矩形ハイライトの不透明度
         type: variable-number-slider
         min: 0
         max: 1
@@ -62,6 +72,7 @@ settings:
     -
         id: pdf-plus-rect-highlight-border-width
         title: Rectangle highlight border width (px)
+        title.ja: 矩形ハイライトの枠線の太さ（px）
         type: variable-number-slider
         min: 1
         max: 10
@@ -71,17 +82,21 @@ settings:
     -
         id: hover-popover
         title: Hover popovers
+        title.ja: マウスを重ねたときのポップアップ
         type: heading
         level: 2
     -
         id: pdf-plus-backlink-popover
         title: Backlink popovers
+        title.ja: バックリンクのポップアップ
         description: Styles for popovers displayed when hovering over backlinked highlights or rectangular selections in PDF viewer
+        description.ja: PDFビューアで、バックリンクのあるハイライトや矩形選択範囲にマウスを重ねたときに表示するポップアップのスタイル
         type: heading
         level: 3
     -
         id: pdf-plus-backlink-popover-width
         title: Backlink popover width (px)
+        title.ja: バックリンクのポップアップの幅（px）
         type: variable-number-slider
         min: 100
         max: 1000
@@ -91,6 +106,7 @@ settings:
     -
         id: pdf-plus-backlink-popover-height
         title: Backlink popover height (px)
+        title.ja: バックリンクのポップアップの高さ（px）
         type: variable-number-slider
         min: 100
         max: 1000
@@ -100,12 +116,15 @@ settings:
     -
         id: pdf-plus-pdf-link-like-popover
         title: PDF internal link popovers
+        title.ja: PDF内部リンクのポップアップ
         description: Styles for popovers displayed when hovering over internal links, outline items or thumbnails in PDF viewer
+        description.ja: PDFビューアで、内部リンク・アウトライン項目・サムネイルにマウスを重ねたときに表示するポップアップのスタイル
         type: heading
         level: 3
     -
         id: pdf-plus-pdf-link-like-popover-width
         title: PDF internal link popover width (px)
+        title.ja: PDF内部リンクのポップアップの幅（px）
         type: variable-number-slider
         min: 100
         max: 1000
@@ -115,6 +134,7 @@ settings:
     -
         id: pdf-plus-pdf-link-like-popover-height
         title: PDF internal link popover height (px)
+        title.ja: PDF内部リンクのポップアップの高さ（px）
         type: variable-number-slider
         min: 100
         max: 1000
@@ -124,26 +144,31 @@ settings:
     - 
         id: pdf-toolbar
         title: PDF toolbars
+        title.ja: PDFツールバー
         type: heading
         level: 2
     - 
         id: hide-pdf-embed-toolbar
         title: Hide toolbar in PDF embeds with a page specified
+        title.ja: ページを指定した埋め込みPDFでツールバーを隠す
         type: class-toggle
         default: true
     - 
         id: hide-pdf-toolbar-in-hover-editor
         title: Hide PDF toolbar in Hover Editor
+        title.ja: Hover EditorでPDFツールバーを隠す
         type: class-toggle
         default: true
     -
         id: pdf-sidebar
         title: PDF sidebars
+        title.ja: PDFサイドバー
         type: heading
         level: 2
     -
         id: pdf-plus-sidebar-width
         title: Sidebar width (px)
+        title.ja: サイドバーの幅（px）
         type: variable-number-slider
         min: 100
         max: 1000
@@ -153,16 +178,19 @@ settings:
     -
         id: pdf-plus-vim
         title: Vim keybindings
+        title.ja: Vimキー操作
         type: heading
         level: 2
     -
         id: pdf-plus-vim-hin
         title: Hint mode
+        title.ja: ヒントモード
         type: heading
         level: 3
     - 
         id: pdf-plus-vim-hint-inverted
         title: Inverted color scheme
+        title.ja: 配色を反転する
         type: class-toggle
         default: false
 */
@@ -335,6 +363,16 @@ settings:
 
     &>p:last-child {
         margin-bottom: 0;
+    }
+}
+
+/* [PDF++ Enhanced] Prevent wide input boxes from overflowing the setting tab */
+.pdf-plus-settings .content .setting-item-control:has(> input[type="text"], > textarea) {
+    min-width: 0;
+
+    input[type="text"],
+    textarea {
+        min-width: 0;
     }
 }
 

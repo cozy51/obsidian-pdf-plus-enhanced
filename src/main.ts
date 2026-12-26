@@ -14,6 +14,8 @@ import { InstallerVersionModal } from 'modals';
 import { PDFExternalLinkPostProcessor, PDFInternalLinkPostProcessor, PDFOutlineItemPostProcessor, PDFThumbnailItemPostProcessor } from 'post-process';
 import { BibliographyManager } from 'bib';
 import { DataviewInlineFieldsModal, withFilesWithInlineFields } from 'lib/dataview';
+import { setLanguage, t } from 'i18n';
+import { ENHANCED_REPO, loadOwnOrOriginalSettings, refuseToLoadIfOriginalIsEnabled } from 'enhanced';
 
 
 export default class PDFPlus extends Plugin {
@@ -89,6 +91,10 @@ export default class PDFPlus extends Plugin {
 	isDebugMode: boolean = false;
 
 	async onload() {
+		// The language must be set before anything is displayed
+		setLanguage((await this.loadData())?.language);
+		if (refuseToLoadIfOriginalIsEnabled(this)) return;
+
 		this.checkVersion();
 
 		this.addIcons();
@@ -187,7 +193,8 @@ export default class PDFPlus extends Plugin {
 	}
 
 	async loadSettings() {
-		this.settings = Object.assign(this.getDefaultSettings(), await this.loadData());
+		this.settings = Object.assign(this.getDefaultSettings(), await loadOwnOrOriginalSettings(this));
+		setLanguage(this.settings.language);
 
 		this.setCitationIdRegex();
 
@@ -314,7 +321,7 @@ export default class PDFPlus extends Plugin {
 					const linkEl = createEl('a', {
 						href: 'obsidian://pdf-plus?setting=' + settingId
 					});
-					el.append('PDF++: ');
+					el.append(`${this.manifest.name}: `);
 					setMessage(el, linkEl);
 				}));
 			notice.containerEl.addClass('pdf-plus-deprecated-setting-notice');
@@ -325,10 +332,10 @@ export default class PDFPlus extends Plugin {
 
 		if (this.settings.trimSelectionEmbed) {
 			showNotice('trimSelectionEmbed', (el, linkEl) => {
-				el.append('The option ');
-				linkEl.textContent = 'Trim selection/annotation embeds';
+				el.append(t('The option '));
+				linkEl.textContent = t('Trim selection/annotation embeds');
 				el.append(linkEl);
-				el.append(' is deprecated and will be removed in the near future. It is recommended to disable it and use the rectangular selection tool instead.');
+				el.append(t(' is deprecated and will be removed in the near future. It is recommended to disable it and use the rectangular selection tool instead.'));
 			});
 		}
 
@@ -360,18 +367,18 @@ export default class PDFPlus extends Plugin {
 
 			if (shouldShowNotice) {
 				showNotice(settingId, (el, linkEl) => {
-					el.append('The template variables ');
+					el.append(t('The template variables '));
 					el.createEl('code', {
 						text: 'linkedFile'
 					});
-					el.append(' and ');
+					el.append(t(' and '));
 					el.createEl('code', {
 						text: 'linkedFileProperties'
 					});
-					el.append(' are deprecated and will be removed in the near future. Please ');
-					linkEl.textContent = 'remove them from your templates';
+					el.append(t(' are deprecated and will be removed in the near future. Please '));
+					linkEl.textContent = t('remove them from your templates');
 					el.append(linkEl);
-					el.append('.');
+					el.append(t('.'));
 				});
 			}
 		};
@@ -402,18 +409,18 @@ export default class PDFPlus extends Plugin {
 
 			const notice = new Notice(
 				createFragment((el) => el.append(
-					`PDF++: Please consider moving the "${this.settings.proxyMDProperty}" Dataview inline fields to the properties (YAML frontmatter).`,
+					`${this.manifest.name}: ${t('Please consider moving the "%{proxyMDProperty}" Dataview inline fields to the properties (YAML frontmatter).', { proxyMDProperty: this.settings.proxyMDProperty })}`,
 					createEl('br'),
-					'Click ',
+					t('Click '),
 					createEl('a', {
-						text: 'here'
+						text: t('here')
 					}, (a) => {
 						a.onclick = () => {
 							new DataviewInlineFieldsModal(this, files)
 								.open();
 						};
 					}),
-					' for more details.',
+					t(' for more details.'),
 				)),
 				0
 			);
@@ -467,7 +474,7 @@ export default class PDFPlus extends Plugin {
 		if (this.settings.autoFocusToggleRibbonIcon) {
 			let menuShown = false;
 
-			this.autoFocusToggleIconEl = this.addRibbonIcon(this.settings.autoFocusIconName, `${this.manifest.name}: Toggle auto-focus`, () => {
+			this.autoFocusToggleIconEl = this.addRibbonIcon(this.settings.autoFocusIconName, `${this.manifest.name}: ${t('Toggle auto-focus')}`, () => {
 				if (!menuShown) this.toggleAutoFocus();
 			});
 			this.autoFocusToggleIconEl.toggleClass('is-active', this.settings.autoFocus);
@@ -478,7 +485,7 @@ export default class PDFPlus extends Plugin {
 				const menu = new Menu();
 				menu.addItem((item) => {
 					item.setIcon('lucide-settings')
-						.setTitle('Customize...')
+						.setTitle(t('Customize...'))
 						.onClick(() => {
 							this.openSettingTab().scrollToHeading('auto-focus');
 						});
@@ -492,7 +499,7 @@ export default class PDFPlus extends Plugin {
 		if (this.settings.autoPasteToggleRibbonIcon) {
 			let menuShown = false;
 
-			this.autoPasteToggleIconEl = this.addRibbonIcon(this.settings.autoPasteIconName, `${this.manifest.name}: Toggle auto-paste`, () => {
+			this.autoPasteToggleIconEl = this.addRibbonIcon(this.settings.autoPasteIconName, `${this.manifest.name}: ${t('Toggle auto-paste')}`, () => {
 				if (!menuShown) this.toggleAutoPaste();
 			});
 			this.autoPasteToggleIconEl.toggleClass('is-active', this.settings.autoPaste);
@@ -502,7 +509,7 @@ export default class PDFPlus extends Plugin {
 				const menu = new Menu();
 				menu.addItem((item) => {
 					item.setIcon('lucide-settings')
-						.setTitle('Customize...')
+						.setTitle(t('Customize...'))
 						.onClick(() => {
 							this.openSettingTab().scrollToHeading('auto-paste');
 						});
@@ -682,7 +689,7 @@ export default class PDFPlus extends Plugin {
 
 	private registerGlobalVariable(name: string, value: any, throwError: boolean = true) {
 		if (name in window) {
-			if (throwError) throw new Error(`${this.manifest.name}: Global variable "${name}" already exists.`);
+			if (throwError) throw new Error(`${this.manifest.name}: ${t('Global variable "%{name}" already exists.', { name })}`);
 			else return;
 		}
 		// @ts-ignore
@@ -776,10 +783,10 @@ export default class PDFPlus extends Plugin {
 			this.app.workspace.onLayoutReady(() => {
 				new Notice(createFragment((el) => {
 					el.append(
-						'PDF++: There is a newer version available! ',
+						`${this.manifest.name}: ${t('There is a newer version available! ')}`,
 						createEl('a', {
-							text: 'Update now',
-							href: 'obsidian://show-plugin?id=pdf-plus',
+							text: t('Update now'),
+							href: `https://github.com/${ENHANCED_REPO}/releases/latest`,
 						})
 					);
 				}));
@@ -792,35 +799,35 @@ export default class PDFPlus extends Plugin {
 		this.registerInterval(window.setInterval(() => this.checkForUpdatesIfNeeded(), 1000 * 60 * 60 * 24));
 	}
 
-	private registerHoverLinkSources() {
+	registerHoverLinkSources() {
 		this.registerHoverLinkSource('pdf-plus', {
 			defaultMod: true,
-			display: 'PDF++: backlink highlights'
+			display: `${this.manifest.name}: ${t('backlink highlights')}`
 		});
 
 		this.registerHoverLinkSource(PDFInternalLinkPostProcessor.HOVER_LINK_SOURCE_ID, {
 			defaultMod: true,
-			display: 'PDF++: internal links in PDF (except for citations)'
+			display: `${this.manifest.name}: ${t('internal links in PDF (except for citations)')}`
 		});
 
 		this.registerHoverLinkSource(BibliographyManager.HOVER_LINK_SOURCE_ID, {
 			defaultMod: false,
-			display: 'PDF++: citation links in PDF'
+			display: `${this.manifest.name}: ${t('citation links in PDF')}`
 		});
 
 		this.registerHoverLinkSource(PDFExternalLinkPostProcessor.HOVER_LINK_SOURCE_ID, {
 			defaultMod: true,
-			display: 'PDF++: external links in PDF'
+			display: `${this.manifest.name}: ${t('external links in PDF')}`
 		});
 
 		this.registerHoverLinkSource(PDFOutlineItemPostProcessor.HOVER_LINK_SOURCE_ID, {
 			defaultMod: true,
-			display: 'PDF++: outlines (bookmarks)'
+			display: `${this.manifest.name}: ${t('outlines (bookmarks)')}`
 		});
 
 		this.registerHoverLinkSource(PDFThumbnailItemPostProcessor.HOVER_LINK_SOURCE_ID, {
 			defaultMod: true,
-			display: 'PDF++: thumbnails'
+			display: `${this.manifest.name}: ${t('thumbnails')}`
 		});
 	}
 
@@ -899,8 +906,10 @@ export default class PDFPlus extends Plugin {
 	}
 
 	requireModKeyForLinkHover(id = 'pdf-plus') {
+		// Recent versions of Obsidian store the user's choices in `options` instead of `overrides`
 		// @ts-ignore
-		return this.app.internalPlugins.plugins['page-preview'].instance.overrides[id]
+		const { overrides, options } = this.app.internalPlugins.plugins['page-preview'].instance;
+		return (overrides ?? options)?.[id]
 			?? this.app.workspace.hoverLinkSources[id]?.defaultMod
 			?? false;
 	}

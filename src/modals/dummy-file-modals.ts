@@ -1,6 +1,7 @@
 import { PDFPlusModal } from 'modals';
 import { normalizePath, Notice, Platform, Setting } from 'obsidian';
 import { FuzzyFolderSuggest, getModifierNameInPlatform } from 'utils';
+import { t } from 'i18n';
 
 
 export class DummyFileModal extends PDFPlusModal {
@@ -30,12 +31,12 @@ export class DummyFileModal extends PDFPlusModal {
         }
         this.folderPath = this.lib.dummyFileManager.getFolderPathForDummyFiles(this.app.workspace.getActiveFile());
 
-        this.titleEl.setText(`${this.plugin.manifest.name}: Create dummy file for external PDF`);
+        this.titleEl.setText(`${this.plugin.manifest.name}: ${t('Create dummy file for external PDF')}`);
         this.modalEl.createDiv('', (div) => {
             new Setting(div).setDesc(createFragment((el) => {
                 const keys = this.plugin.settings.modifierToDropExternalPDFToCreateDummy;
-                el.appendText(`You can also use ${keys.length ? (keys.map(getModifierNameInPlatform).join('+') + ' +') : ''} drag & drop to create dummy files. `);
-                el.createEl('a', { text: 'Learn more about dummy PDF files', href: 'https://ryotaushio.github.io/obsidian-pdf-plus/external-pdf-files' });
+                el.appendText(t('You can also use %{keys} drag & drop to create dummy files. ', { keys: keys.length ? (keys.map(getModifierNameInPlatform).join('+') + ' +') : '' }));
+                el.createEl('a', { text: t('Learn more about dummy PDF files'), href: 'https://ryotaushio.github.io/obsidian-pdf-plus/external-pdf-files' });
             }));
             setTimeout(() => {
                 this.modalEl.insertBefore(div, this.contentEl);
@@ -83,13 +84,13 @@ export class DummyFileModal extends PDFPlusModal {
 
     addSourceLocationSetting() {
         return this.addSetting()
-            .setName('Source location')
-            .setDesc('Where the external PDF is located.')
+            .setName(t('Source location'))
+            .setDesc(t('Where the external PDF is located.'))
             .addDropdown((dropdown) => {
                 dropdown
                     .addOptions({
-                        'file': 'On this computer',
-                        'web': 'Web'
+                        'file': t('On this computer'),
+                        'web': t('Web')
                     })
                     .setValue(this.source ?? '')
                     .onChange((value: 'file' | 'web') => {
@@ -102,11 +103,11 @@ export class DummyFileModal extends PDFPlusModal {
 
     addFolderSetting() {
         return this.addSetting()
-            .setName('Folder to save the dummy files')
+            .setName(t('Folder to save the dummy files'))
             .setDesc(createFragment((el) => {
-                el.appendText('You can specify the default folder in the ');
-                el.createEl('a', { text: 'settings', href: 'obsidian://pdf-plus?setting=dummyFileFolderPath' });
-                el.appendText('.');
+                el.appendText(t('You can specify the default folder in the '));
+                el.createEl('a', { text: t('settings'), href: 'obsidian://pdf-plus?setting=dummyFileFolderPath' });
+                el.appendText(t('.'));
             }))
             .addText((text) => {
                 text.inputEl.size = 30;
@@ -120,18 +121,18 @@ export class DummyFileModal extends PDFPlusModal {
 
     addLocalFileSetting() {
         this.addSetting()
-            .setName('Absolute path to the PDF')
-            .setDesc('Type the path in the input box or click the "Browse" button to select the file.')
+            .setName(t('Absolute path to the PDF'))
+            .setDesc(t('Type the path in the input box or click the "Browse" button to select the file.'))
             .addButton((button) => {
                 button
-                    .setButtonText('Browse')
+                    .setButtonText(t('Browse'))
                     .setCta()
                     .onClick(() => {
                         // @ts-ignore
                         const paths: string[] | undefined = window.electron?.remote.dialog.showOpenDialogSync({
                             properties: ['openFile', 'multiSelections', 'dontAddToRecent'],
                             filters: [
-                                { name: 'PDF files', extensions: ['pdf'] }
+                                { name: t('PDF files'), extensions: ['pdf'] }
                             ]
                         });
                         if (paths && paths.length > 0) {
@@ -143,7 +144,7 @@ export class DummyFileModal extends PDFPlusModal {
             .addExtraButton((button) => {
                 button
                     .setIcon('plus')
-                    .setTooltip('Add another file')
+                    .setTooltip(t('Add another file'))
                     .onClick(() => {
                         this.uris.push('');
                         this.display();
@@ -155,12 +156,12 @@ export class DummyFileModal extends PDFPlusModal {
 
     addWebFileSetting() {
         this.addSetting()
-            .setName('URL of the PDF')
-            .setDesc('Must start with "https://" or "http://".')
+            .setName(t('URL of the PDF'))
+            .setDesc(t('Must start with "https://" or "http://".'))
             .addExtraButton((button) => {
                 button
                     .setIcon('plus')
-                    .setTooltip('Add another URL')
+                    .setTooltip(t('Add another URL'))
                     .onClick(() => {
                         this.uris.push('');
                         this.display();
@@ -197,7 +198,7 @@ export class DummyFileModal extends PDFPlusModal {
                 .addExtraButton((button) => {
                     button
                         .setIcon('trash')
-                        .setTooltip(`Remove this ${this.source === 'file' ? 'file' : 'URL'}`)
+                        .setTooltip(this.source === 'file' ? t('Remove this file') : t('Remove this URL'))
                         .onClick(() => {
                             this.uris.splice(i, 1);
                             this.display();
@@ -211,13 +212,13 @@ export class DummyFileModal extends PDFPlusModal {
 
     addButtons() {
         this.contentEl.createDiv('modal-button-container', (buttonContainerEl) => {
-            buttonContainerEl.createEl('button', { text: 'Create', cls: 'mod-cta' }, (buttonEl) => {
+            buttonContainerEl.createEl('button', { text: t('Create'), cls: 'mod-cta' }, (buttonEl) => {
                 buttonEl.addEventListener('click', () => {
                     this.submit();
                 });
             });
 
-            buttonContainerEl.createEl('button', { text: 'Cancel' }, (buttonEl) => {
+            buttonContainerEl.createEl('button', { text: t('Cancel') }, (buttonEl) => {
                 buttonEl.addEventListener('click', () => {
                     this.close();
                 });
@@ -229,11 +230,11 @@ export class DummyFileModal extends PDFPlusModal {
         this.uris = this.uris.filter((uri) => uri);
 
         if (!this.uris.length) {
-            new Notice(`${this.plugin.manifest.name}: The external PDF location is not specified.`);
+            new Notice(`${this.plugin.manifest.name}: ${t('The external PDF location is not specified.')}`);
             return;
         }
         if (!this.folderPath) {
-            new Notice(`${this.plugin.manifest.name}: The folder to save the dummy files is not specified.`);
+            new Notice(`${this.plugin.manifest.name}: ${t('The folder to save the dummy files is not specified.')}`);
             return;
         }
 
@@ -247,7 +248,7 @@ export class DummyFileModal extends PDFPlusModal {
         if (this.folderPath) {
             this.folderPath = normalizePath(this.folderPath);
             const files = await this.lib.dummyFileManager.createDummyFilesInFolder(this.folderPath, this.uris);
-            new Notice(`${this.plugin.manifest.name}: Dummy files created successfully.`);
+            new Notice(`${this.plugin.manifest.name}: ${t('Dummy files created successfully.')}`);
 
             for (const file of files) {
                 if (file) {
@@ -256,7 +257,7 @@ export class DummyFileModal extends PDFPlusModal {
                 }
             }
         } else {
-            new Notice(`${this.plugin.manifest.name}: Failed to create dummy files for the following URIs: ${this.uris.join(', ')}`);
+            new Notice(`${this.plugin.manifest.name}: ${t('Failed to create dummy files for the following URIs: %{uris}', { uris: this.uris.join(', ') })}`);
         }
     }
 }

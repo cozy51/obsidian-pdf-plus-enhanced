@@ -11,10 +11,13 @@ import { SidebarView } from 'pdfjs-enums';
 import { showContextMenuAtSelection } from 'context-menu';
 import { RestoreDefaultModal } from 'modals/restore-default-modal';
 import { DataviewInlineFieldsModal } from './dataview';
+import { t } from 'i18n';
 
 
 export class PDFPlusCommands extends PDFPlusLibSubmodule {
     commands: Record<string, Command>;
+    /** Maps command IDs to the original English names, which are the keys for translation. */
+    private englishNames: Record<string, string> = {};
 
     constructor(...args: ConstructorParameters<typeof PDFPlusLibSubmodule>) {
         super(...args);
@@ -215,10 +218,23 @@ export class PDFPlusCommands extends PDFPlusLibSubmodule {
         this.commands = {};
         for (const command of commandArray) {
             this.commands[command.id] = command;
+            this.englishNames[command.id] = command.name;
+        }
+    }
+
+    /** Translate the command names into the current language. Already registered commands are also updated. */
+    localizeCommandNames() {
+        for (const [id, command] of Object.entries(this.commands)) {
+            command.name = t(this.englishNames[id]);
+            const registeredCommand = this.app.commands.findCommand(`${this.plugin.manifest.id}:${id}`);
+            if (registeredCommand) {
+                registeredCommand.name = `${this.plugin.manifest.name}: ${t(this.englishNames[id])}`;
+            }
         }
     }
 
     registerCommands() {
+        this.localizeCommandNames();
         Object.values(this.commands).forEach((command) => {
             this.plugin.addCommand(this.plugin.obsidianHasFocusBug ? this.restorePDFLeafFocus(command) : command);
         });
@@ -383,7 +399,7 @@ export class PDFPlusCommands extends PDFPlusLibSubmodule {
             const display = view.viewer.child?.getPageLinkAlias(state.page);
             const link = this.lib.generateMarkdownLink(view.file, '', subpath, display).slice(1);
             navigator.clipboard.writeText(link);
-            new Notice(`${this.plugin.manifest.name}: Link copied to clipboard`);
+            new Notice(`${this.plugin.manifest.name}: ${t('Link copied to clipboard')}`);
 
             this.plugin.lastCopiedDestInfo = { file: view.file, destArray };
         }
@@ -678,7 +694,7 @@ export class PDFPlusCommands extends PDFPlusLibSubmodule {
                 this.lib.composer.extractPages(file, [page], dstPath, false, keepLabels, inPlace)
                     .then(async (file) => {
                         if (!file) {
-                            new Notice(`${this.plugin.manifest.name}: Failed to extract page.`);
+                            new Notice(`${this.plugin.manifest.name}: ${t('Failed to extract page.')}`);
                             return;
                         }
                         if (this.settings.openAfterExtractPages) {
@@ -721,7 +737,7 @@ export class PDFPlusCommands extends PDFPlusLibSubmodule {
                 this.lib.composer.extractPages(file, { from: page }, dstPath, false, keepLabels, inPlace)
                     .then(async (file) => {
                         if (!file) {
-                            new Notice(`${this.plugin.manifest.name}: Failed to divide PDF.`);
+                            new Notice(`${this.plugin.manifest.name}: ${t('Failed to divide PDF.')}`);
                             return;
                         }
                         if (this.settings.openAfterExtractPages) {
@@ -813,7 +829,7 @@ export class PDFPlusCommands extends PDFPlusLibSubmodule {
                 });
 
                 navigator.clipboard.writeText(text);
-                new Notice(`${this.plugin.manifest.name}: Outline copied to clipboard.`);
+                new Notice(`${this.plugin.manifest.name}: ${t('Outline copied to clipboard.')}`);
             })();
         }
 
@@ -833,7 +849,7 @@ export class PDFPlusCommands extends PDFPlusLibSubmodule {
         if (!destArray) return false;
 
         if (!checking) {
-            new PDFOutlineTitleModal(this.plugin, 'Add to outline')
+            new PDFOutlineTitleModal(this.plugin, t('Add to outline'))
                 .ask()
                 .then(async ({ title }) => {
                     const outlines = await PDFOutlines.fromFile(file, this.plugin);
@@ -960,9 +976,9 @@ export class PDFPlusCommands extends PDFPlusLibSubmodule {
 
                 if (data) {
                     await navigator.clipboard.writeText(data);
-                    new Notice(`${this.plugin.manifest.name}: Highlighted text copied to clipboard.`);
+                    new Notice(`${this.plugin.manifest.name}: ${t('Highlighted text copied to clipboard.')}`);
                 } else {
-                    new Notice(`${this.plugin.manifest.name}: No highlighted text found.`);
+                    new Notice(`${this.plugin.manifest.name}: ${t('No highlighted text found.')}`);
                 }
             })();
         }
@@ -999,7 +1015,7 @@ export class PDFPlusCommands extends PDFPlusLibSubmodule {
         text += '```\n' + JSON.stringify({ settings, styleSettings, styleSheet }) + '\n```\n';
 
         await navigator.clipboard.writeText(text);
-        new Notice(`${this.plugin.manifest.name}: Debug info copied to clipboard.`);
+        new Notice(`${this.plugin.manifest.name}: ${t('Debug info copied to clipboard.')}`);
     }
 
     loadDebugInfo(checking: boolean) {
@@ -1010,7 +1026,7 @@ export class PDFPlusCommands extends PDFPlusLibSubmodule {
                 try {
                     const { settings, styleSettings, styleSheet } = JSON.parse(await navigator.clipboard.readText());
 
-                    new Notice(`${this.plugin.manifest.name}: Debug info loaded from clipboard.`);
+                    new Notice(`${this.plugin.manifest.name}: ${t('Debug info loaded from clipboard.')}`);
 
                     console.debug('Loaded debug info:');
                     console.debug('- settings:', settings);
@@ -1027,7 +1043,7 @@ export class PDFPlusCommands extends PDFPlusLibSubmodule {
 
                 } catch (err) {
                     console.error(err);
-                    new Notice(`${this.plugin.manifest.name}: Debug info not found in clipboard.`);
+                    new Notice(`${this.plugin.manifest.name}: ${t('Debug info not found in clipboard.')}`);
                 }
             })();
         }
