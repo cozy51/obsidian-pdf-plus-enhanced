@@ -64,6 +64,7 @@ if __name__ == '__main__':
             json.dump(package, f, indent=4, ensure_ascii=False)
 
     run(['pnpm', 'i'])
+    run(['pnpm', 'build'])
     run(['git', 'add', '-u'])
     run(['git', 'commit', '-m', f'release: {args.version}'])
     run(['git', 'pull', '--rebase'])

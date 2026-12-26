@@ -32,3 +32,5 @@ jobs:
       - run: pnpm i18n:check
       - run: pnpm test
       - run: pnpm build
+      - name: Check that the committed main.js is up to date
+        run: git diff --exit-code --stat -- main.js
