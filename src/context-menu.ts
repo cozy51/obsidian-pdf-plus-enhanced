@@ -10,6 +10,7 @@ import { addProductMenuItems, getSelectedItemsRecursive, fixOpenSubmenu, registe
 import { DEFAULT_SETTINGS, NamedTemplate } from 'settings';
 import { ColorPalette } from 'color-palette';
 import { PDFPlusComponent } from 'lib/component';
+import { t, tColorName, tFormatName } from 'i18n';
 
 
 export const onContextMenu = async (plugin: PDFPlus, child: PDFViewerChild, evt: MouseEvent): Promise<void> => {
@@ -84,8 +85,8 @@ export const onThumbnailContextMenu = (plugin: PDFPlus, child: PDFViewerChild, e
         const pageLabel = pageView.pageLabel ?? ('' + pageNumber);
         const pageCount = child.pdfViewer.pagesCount;
         const title = ('' + pageNumber === pageLabel)
-            ? `Copy link to page ${pageNumber}`
-            : `Copy link to page ${pageLabel} (${pageNumber}/${pageCount})`;
+            ? t('Copy link to page %{pageNumber}', { pageNumber })
+            : t('Copy link to page %{pageLabel} (%{pageNumber}/%{pageCount})', { pageLabel, pageNumber, pageCount });
         const menu = new Menu()
             .addItem((item) => {
                 item.setTitle(title)
@@ -99,48 +100,48 @@ export const onThumbnailContextMenu = (plugin: PDFPlus, child: PDFViewerChild, e
 
         if (lib.isEditable(child)) {
             menu.addItem((item) => {
-                item.setTitle('Insert page before this page')
+                item.setTitle(t('Insert page before this page'))
                     .setIcon('lucide-plus')
                     .onClick(() => {
                         const file = child.file;
                         if (!file) {
-                            new Notice(`${plugin.manifest.name}: Failed to insert the page.`);
+                            new Notice(`${plugin.manifest.name}: ${t('Failed to insert the page.')}`);
                             return;
                         }
                         lib.commands._insertPage(file, pageNumber, pageNumber);
                     });
             })
                 .addItem((item) => {
-                    item.setTitle('Insert page after this page')
+                    item.setTitle(t('Insert page after this page'))
                         .setIcon('lucide-plus')
                         .onClick(() => {
                             const file = child.file;
                             if (!file) {
-                                new Notice(`${plugin.manifest.name}: Failed to insert the page.`);
+                                new Notice(`${plugin.manifest.name}: ${t('Failed to insert the page.')}`);
                                 return;
                             }
                             lib.commands._insertPage(file, pageNumber + 1, pageNumber);
                         });
                 })
                 .addItem((item) => {
-                    item.setTitle('Delete page')
+                    item.setTitle(t('Delete page'))
                         .setIcon('lucide-trash')
                         .onClick(() => {
                             const file = child.file;
                             if (!file) {
-                                new Notice(`${plugin.manifest.name}: Failed to delete the page.`);
+                                new Notice(`${plugin.manifest.name}: ${t('Failed to delete the page.')}`);
                                 return;
                             }
                             lib.commands._deletePage(file, pageNumber);
                         });
                 })
                 .addItem((item) => {
-                    item.setTitle('Extract page to new file')
+                    item.setTitle(t('Extract page to new file'))
                         .setIcon('lucide-file-output')
                         .onClick(() => {
                             const file = child.file;
                             if (!file) {
-                                new Notice(`${plugin.manifest.name}: Failed to extract the page.`);
+                                new Notice(`${plugin.manifest.name}: ${t('Failed to extract the page.')}`);
                                 return;
                             }
                             lib.commands._extractPage(file, pageNumber);
@@ -148,12 +149,12 @@ export const onThumbnailContextMenu = (plugin: PDFPlus, child: PDFViewerChild, e
 
                 })
                 .addItem((item) => {
-                    item.setTitle('Divide document at this page')
+                    item.setTitle(t('Divide document at this page'))
                         .setIcon('lucide-split-square-vertical')
                         .onClick(() => {
                             const file = child.file;
                             if (!file) {
-                                new Notice(`${plugin.manifest.name}: Failed to divide the document.`);
+                                new Notice(`${plugin.manifest.name}: ${t('Failed to divide the document.')}`);
                                 return;
                             }
                             lib.commands._dividePDF(file, pageNumber);
@@ -161,7 +162,7 @@ export const onThumbnailContextMenu = (plugin: PDFPlus, child: PDFViewerChild, e
                 })
                 .addSeparator()
                 .addItem((item) => {
-                    item.setTitle('Customize...')
+                    item.setTitle(t('Customize...'))
                         .setIcon('lucide-settings')
                         .onClick(() => {
                             plugin.openSettingTab().scrollToHeading('thumbnail');
@@ -181,8 +182,8 @@ export const onOutlineItemContextMenu = (plugin: PDFPlus, child: PDFViewerChild,
 
     const itemTitle = lib.toSingleLine(item.item.title);
     const title = itemTitle
-        ? `Copy link to "${itemTitle.length <= 40 ? itemTitle : itemTitle.slice(0, 39).trim() + '…'}"`
-        : 'Copy link to section';
+        ? t('Copy link to "%{title}"', { title: itemTitle.length <= 40 ? itemTitle : itemTitle.slice(0, 39).trim() + '…' })
+        : t('Copy link to section');
 
     const menu = new Menu()
         .addItem((menuItem) => {
@@ -207,10 +208,10 @@ export const onOutlineItemContextMenu = (plugin: PDFPlus, child: PDFViewerChild,
     if (lib.isEditable(child)) {
         menu.addItem((menuItem) => {
             menuItem
-                .setTitle('Add subitem')
+                .setTitle(t('Add subitem'))
                 .setIcon('lucide-plus')
                 .onClick(() => {
-                    new PDFOutlineTitleModal(plugin, 'Add subitem to outline')
+                    new PDFOutlineTitleModal(plugin, t('Add subitem to outline'))
                         .ask()
                         .then(async ({ title }) => {
                             const view = lib.getPDFViewFromChild(child);
@@ -228,16 +229,16 @@ export const onOutlineItemContextMenu = (plugin: PDFPlus, child: PDFViewerChild,
                                     return;
                                 }
                             }
-                            new Notice(`${plugin.manifest.name}: Failed to add the subitem.`);
+                            new Notice(`${plugin.manifest.name}: ${t('Failed to add the subitem.')}`);
                         });
                 });
         })
             .addItem((menuItem) => {
                 menuItem
-                    .setTitle('Rename...')
+                    .setTitle(t('Rename...'))
                     .setIcon('lucide-pencil')
                     .onClick(() => {
-                        new PDFOutlineTitleModal(plugin, 'Rename outline item')
+                        new PDFOutlineTitleModal(plugin, t('Rename outline item'))
                             .presetTitle(item.item.title)
                             .ask()
                             .then(async ({ title }) => {
@@ -249,14 +250,14 @@ export const onOutlineItemContextMenu = (plugin: PDFPlus, child: PDFViewerChild,
             })
             .addItem((menuItem) => {
                 menuItem
-                    .setTitle('Move item to...')
+                    .setTitle(t('Move item to...'))
                     .setIcon('lucide-folder-tree')
                     .onClick(async () => {
                         const outlines = await PDFOutlines.fromFile(file, plugin);
                         const itemToMove = await outlines.findPDFjsOutlineTreeNode(item);
 
                         if (!itemToMove) {
-                            new Notice(`${plugin.manifest.name}: Failed to load the PDF document.`);
+                            new Notice(`${plugin.manifest.name}: ${t('Failed to load the PDF document.')}`);
                             return;
                         }
 
@@ -272,7 +273,7 @@ export const onOutlineItemContextMenu = (plugin: PDFPlus, child: PDFViewerChild,
             })
             .addItem((menuItem) => {
                 menuItem
-                    .setTitle('Delete')
+                    .setTitle(t('Delete'))
                     .setIcon('lucide-trash')
                     .onClick(async () => {
                         // For future reference, child === item.owner.viewer
@@ -286,7 +287,7 @@ export const onOutlineItemContextMenu = (plugin: PDFPlus, child: PDFViewerChild,
             })
             .addItem((menuItem) => {
                 menuItem
-                    .setTitle('Extract to new file')
+                    .setTitle(t('Extract to new file'))
                     .setIcon('lucide-file-output')
                     .onClick(async () => {
                         const { lib, settings } = plugin;
@@ -295,7 +296,7 @@ export const onOutlineItemContextMenu = (plugin: PDFPlus, child: PDFViewerChild,
                         const found = await outlines.findPDFjsOutlineTreeNode(item);
 
                         if (!found) {
-                            new Notice(`${plugin.manifest.name}: Failed to process the outline item.`);
+                            new Notice(`${plugin.manifest.name}: ${t('Failed to process the outline item.')}`);
                             return;
                         }
 
@@ -325,12 +326,12 @@ export const onOutlineItemContextMenu = (plugin: PDFPlus, child: PDFViewerChild,
                         }
 
                         if (pageNumber === null || nextPageNumber === null) {
-                            new Notice(`${plugin.manifest.name}: Failed to fetch page numbers from the outline item.`);
+                            new Notice(`${plugin.manifest.name}: ${t('Failed to fetch page numbers from the outline item.')}`);
                             return;
                         }
 
                         if (pageNumber > nextPageNumber) {
-                            new Notice(`${plugin.manifest.name}: The page numbers are invalid: the beginning of this section is page ${pageNumber}, whereas the next section starts at page ${nextPageNumber}.`);
+                            new Notice(`${plugin.manifest.name}: ${t('The page numbers are invalid: the beginning of this section is page %{pageNumber}, whereas the next section starts at page %{nextPageNumber}.', { pageNumber, nextPageNumber })}`);
                             return;
                         }
 
@@ -352,7 +353,7 @@ export const onOutlineItemContextMenu = (plugin: PDFPlus, child: PDFViewerChild,
                                 lib.composer.extractPages(file, { from: pageNumber, to: nextPageNumber! - 1 }, dstPath, false, keepLabels, inPlace)
                                     .then(async (file) => {
                                         if (!file) {
-                                            new Notice(`${plugin.manifest.name}: Failed to extract section from PDF.`);
+                                            new Notice(`${plugin.manifest.name}: ${t('Failed to extract section from PDF.')}`);
                                             return;
                                         }
                                         if (settings.openAfterExtractPages) {
@@ -366,7 +367,7 @@ export const onOutlineItemContextMenu = (plugin: PDFPlus, child: PDFViewerChild,
             })
             .addSeparator()
             .addItem((item) => {
-                item.setTitle('Customize...')
+                item.setTitle(t('Customize...'))
                     .setIcon('lucide-settings')
                     .onClick(() => {
                         plugin.openSettingTab().scrollToHeading('outline');
@@ -385,10 +386,10 @@ export const onOutlineContextMenu = (plugin: PDFPlus, child: PDFViewerChild, fil
         new Menu()
             .addItem((menuItem) => {
                 menuItem
-                    .setTitle('Add top-level item')
+                    .setTitle(t('Add top-level item'))
                     .setIcon('lucide-plus')
                     .onClick(() => {
-                        new PDFOutlineTitleModal(plugin, 'Add item to outline')
+                        new PDFOutlineTitleModal(plugin, t('Add item to outline'))
                             .ask()
                             .then(async ({ title }) => {
                                 const view = lib.getPDFViewFromChild(child);
@@ -404,7 +405,7 @@ export const onOutlineContextMenu = (plugin: PDFPlus, child: PDFViewerChild, fil
                                         return;
                                     }
                                 }
-                                new Notice(`${plugin.manifest.name}: Failed to add the item.`);
+                                new Notice(`${plugin.manifest.name}: ${t('Failed to add the item.')}`);
                             });
                     });
             })
@@ -493,7 +494,7 @@ export class PDFPlusContextMenu extends PDFPlusMenu {
             this.addItem((item) => {
                 return item
                     .setSection('action')
-                    .setTitle(`Look up "${selectedText.length <= 25 ? selectedText : selectedText.slice(0, 24).trim() + '…'}"`)
+                    .setTitle(t('Look up "%{text}"', { text: selectedText.length <= 25 ? selectedText : selectedText.slice(0, 24).trim() + '…' }))
                     .setIcon('lucide-library')
                     .onClick(() => {
                         // @ts-ignore
@@ -511,7 +512,7 @@ export class PDFPlusContextMenu extends PDFPlusMenu {
                 if (isVisible('selection')) {
                     PDFPlusProductMenuComponent
                         .create(this, child.palette)
-                        .setSection('selection', 'Copy link to selection', 'lucide-copy')
+                        .setSection('selection', t('Copy link to selection'), 'lucide-copy')
                         .addItems(plugin.settings.selectionProductMenuConfig)
                         .onItemClick(({ copyFormat, displayTextFormat, colorName }) => {
                             lib.copyLink.copyLinkToSelection(false, { copyFormat, displayTextFormat }, colorName ?? undefined);
@@ -536,7 +537,7 @@ export class PDFPlusContextMenu extends PDFPlusMenu {
                 if (lib.isEditable(child) && isVisible('write-file')) {
                     PDFPlusProductMenuComponent
                         .create(this, child.palette)
-                        .setSection('write-file', `Add ${plugin.settings.selectionBacklinkVisualizeStyle} to file`, 'lucide-edit')
+                        .setSection('write-file', t('Add %{style} to file', { style: t(plugin.settings.selectionBacklinkVisualizeStyle) }), 'lucide-edit')
                         .setShowNoColorButton(false)
                         .addItems(plugin.settings.writeFileProductMenuConfig)
                         .onItemClick(({ copyFormat, displayTextFormat, colorName }) => {
@@ -561,7 +562,7 @@ export class PDFPlusContextMenu extends PDFPlusMenu {
                 if (child.palette && isVisible('annotation')) {
                     PDFPlusProductMenuComponent
                         .create(this, child.palette)
-                        .setSection('annotation', 'Copy link to annotation', 'lucide-copy')
+                        .setSection('annotation', t('Copy link to annotation'), 'lucide-copy')
                         .addItems(plugin.settings.annotationProductMenuConfig)
                         .onItemClick(({ copyFormat, displayTextFormat }) => {
                             lib.copyLink.copyLinkToAnnotation(child, false, { copyFormat, displayTextFormat }, pageNumber, id, false, true);
@@ -590,7 +591,7 @@ export class PDFPlusContextMenu extends PDFPlusMenu {
                         this.addItem((item) => {
                             return item
                                 .setSection('modify-annotation')
-                                .setTitle('Edit annotation')
+                                .setTitle(t('Edit annotation'))
                                 .setIcon('lucide-pencil')
                                 .onClick(() => {
                                     if (child.file) {
@@ -606,7 +607,7 @@ export class PDFPlusContextMenu extends PDFPlusMenu {
                         this.addItem((item) => {
                             return item
                                 .setSection('modify-annotation')
-                                .setTitle('Delete annotation')
+                                .setTitle(t('Delete annotation'))
                                 .setIcon('lucide-trash')
                                 .onClick(() => {
                                     if (child.file) {
@@ -626,7 +627,7 @@ export class PDFPlusContextMenu extends PDFPlusMenu {
                         // copy PDF internal link as Obsidian wikilink (or markdown link) //
                         this.addItem((item) => {
                             item.setSection('link')
-                                .setTitle('Copy PDF link')
+                                .setTitle(t('Copy PDF link'))
                                 .setIcon('lucide-copy')
                                 .onClick(async () => {
                                     const subpath = await lib.destIdToSubpath(destId, doc);
@@ -646,13 +647,13 @@ export class PDFPlusContextMenu extends PDFPlusMenu {
                         if (plugin.lib.isCitationId(destId)) {
                             this.addItem((item) => {
                                 item.setSection('link')
-                                    .setTitle('Search on Google Scholar')
+                                    .setTitle(t('Search on Google Scholar'))
                                     .setIcon('lucide-search')
                                     .onClick(() => {
                                         const url = this.child.bib?.getGoogleScholarSearchUrlFromDest(destId);
 
                                         if (typeof url !== 'string') {
-                                            new Notice(`${plugin.manifest.name}: Failed to find bibliographic information.`);
+                                            new Notice(`${plugin.manifest.name}: ${t('Failed to find bibliographic information.')}`);
                                             return;
                                         }
 
@@ -684,7 +685,7 @@ export class PDFPlusContextMenu extends PDFPlusMenu {
                 this.addItem((item) => {
                     return item
                         .setSection('link')
-                        .setTitle('Paste copied PDF link to selection')
+                        .setTitle(t('Paste copied PDF link to selection'))
                         .setIcon('lucide-clipboard-paste')
                         .onClick(() => {
                             lib.highlight.writeFile.addLinkAnnotationToSelection(destArray);
@@ -695,7 +696,7 @@ export class PDFPlusContextMenu extends PDFPlusMenu {
                 this.addItem((item) => {
                     return item
                         .setSection('link')
-                        .setTitle('Paste copied link to selection')
+                        .setTitle(t('Paste copied link to selection'))
                         .setIcon('lucide-clipboard-paste')
                         .onClick(() => {
                             lib.highlight.writeFile.addLinkAnnotationToSelection(destName);
@@ -709,7 +710,7 @@ export class PDFPlusContextMenu extends PDFPlusMenu {
             this.addItem((item) => {
                 return item
                     .setSection('text')
-                    .setTitle('Copy selected text')
+                    .setTitle(t('Copy selected text'))
                     .setIcon('lucide-copy')
                     .onClick(() => {
                         // How does the electron version differ?
@@ -723,7 +724,7 @@ export class PDFPlusContextMenu extends PDFPlusMenu {
             this.addItem((item) => {
                 return item
                     .setSection('text')
-                    .setTitle('Copy annotated text')
+                    .setTitle(t('Copy annotated text'))
                     .setIcon('lucide-copy')
                     .onClick(() => {
                         // How does the electron version differ?
@@ -735,7 +736,7 @@ export class PDFPlusContextMenu extends PDFPlusMenu {
         if (selectedText && selection && isVisible('search')) {
             this.addItem((item) => {
                 item.setSection('search')
-                    .setTitle('Copy link to search')
+                    .setTitle(t('Copy link to search'))
                     .setIcon('lucide-search')
                     .onClick(() => {
                         lib.copyLink.copyLinkToSearch(false, child, pageNumber, selectedText.trim());
@@ -746,7 +747,7 @@ export class PDFPlusContextMenu extends PDFPlusMenu {
         if (lib.speech.isEnabled() && selectedText && isVisible('speech')) {
             this.addItem((item) => {
                 item.setSection('speech')
-                    .setTitle('Read aloud selected text')
+                    .setTitle(t('Read aloud selected text'))
                     .setIcon('lucide-speech')
                     .onClick(() => {
                         lib.speech.speak(selectedText);
@@ -757,7 +758,7 @@ export class PDFPlusContextMenu extends PDFPlusMenu {
         if (!this.items.length && isVisible('page')) {
             this.addItem((item) => {
                 item.setSection('page')
-                    .setTitle('Copy link to page')
+                    .setTitle(t('Copy link to page'))
                     .setIcon('lucide-copy')
                     .onClick((evt) => {
                         const link = child.getMarkdownLink(`#page=${pageNumber}`, child.getPageLinkAlias(pageNumber));
@@ -772,7 +773,7 @@ export class PDFPlusContextMenu extends PDFPlusMenu {
             this.addItem((item) => {
                 item.setSection('settings')
                     .setIcon('lucide-settings')
-                    .setTitle('Customize menu...')
+                    .setTitle(t('Customize menu...'))
                     .onClick(() => {
                         this.plugin.openSettingTab()
                             .scrollToHeading('context-menu');
@@ -885,7 +886,7 @@ export class PDFPlusProductMenuComponent extends PDFPlusComponent {
 
         for (let i = this.showNoColorButton ? -1 : 0; i < colorNames.length; i++) {
             menu.addItem((item) => {
-                item.setTitle(i >= 0 ? colorNames[i] : 'Don\'t specify color')
+                item.setTitle(i >= 0 ? tColorName(colorNames[i]) : t('Don\'t specify color'))
                     .onClick((evt) => {
                         this.finish({ colorName: i >= 0 ? colorNames[i] : null }, evt);
                     });
@@ -910,7 +911,7 @@ export class PDFPlusProductMenuComponent extends PDFPlusComponent {
     private addNamedTemplateItems(menu: Menu, templates: NamedTemplate[], checkedIndex: number, map: Map<MenuItem, string>, onClick: (template: NamedTemplate, evt: MouseEvent | KeyboardEvent) => any) {
         for (let i = 0; i < templates.length; i++) {
             menu.addItem((item) => {
-                item.setTitle(templates[i].name)
+                item.setTitle(tFormatName(templates[i].name))
                     .onClick((evt) => {
                         onClick(templates[i], evt);
                     });
@@ -1039,7 +1040,7 @@ export const onBacklinkVisualizerContextMenu = (evt: MouseEvent, visualizer: PDF
     if (oldColor) {
         menu.addItem((item) => {
             item.setSection('color')
-                .setTitle(`Unset color`)
+                .setTitle(t('Unset color'))
                 .setIcon('lucide-palette')
                 .onClick(() => {
                     lib.composer.linkUpdater.updateLinkColor(cache.refCache, cache.sourcePath, null);
@@ -1051,7 +1052,7 @@ export const onBacklinkVisualizerContextMenu = (evt: MouseEvent, visualizer: PDF
         if (colorName.toLowerCase() !== oldColorName?.toLowerCase()) {
             menu.addItem((item) => {
                 item.setSection('color')
-                    .setTitle(`Change color to "${colorName}"`)
+                    .setTitle(t('Change color to "%{colorName}"', { colorName: tColorName(colorName) }))
                     .setIcon('lucide-palette')
                     .onClick(() => {
                         lib.composer.linkUpdater.updateLinkColor(cache.refCache, cache.sourcePath, { type: 'name', name: colorName });
@@ -1099,7 +1100,7 @@ export const onBacklinkVisualizerContextMenu = (evt: MouseEvent, visualizer: PDF
 
         menu.addItem((item) => {
             item.setSection('image')
-                .setTitle('Copy as image')
+                .setTitle(t('Copy as image'))
                 .setIcon('lucide-image')
                 .onClick(() => {
                     const blobPromise = lib.pdfPageToImageArrayBuffer(page, {

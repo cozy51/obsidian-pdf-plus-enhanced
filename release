@@ -19,13 +19,13 @@ if __name__ == '__main__':
 
     args.version = args.version.strip()
 
-    with open('./manifest.json') as f:
+    with open('./manifest.json', encoding='utf-8') as f:
         manifest = json.load(f)
 
-    with open('./manifest-beta.json') as f:
+    with open('./manifest-beta.json', encoding='utf-8') as f:
         manifest_beta = json.load(f)
 
-    with open('./package.json') as f:
+    with open('./package.json', encoding='utf-8') as f:
         package = json.load(f)
 
     assert manifest['version'] == package['version']
@@ -44,8 +44,8 @@ if __name__ == '__main__':
 
         manifest_beta['version'] = args.version
 
-        with open('./manifest-beta.json', 'w') as f:
-            json.dump(manifest_beta, f, indent=4)
+        with open('./manifest-beta.json', 'w', encoding='utf-8') as f:
+            json.dump(manifest_beta, f, indent=4, ensure_ascii=False)
             
     else:
         ans = input(f'Update version from {manifest["version"]} to {args.version}? (y/[n]): ').strip()
@@ -56,12 +56,12 @@ if __name__ == '__main__':
         manifest_beta['version'] = args.version
         package['version'] = args.version
 
-        with open('./manifest.json', 'w') as f:
-            json.dump(manifest, f, indent=4)
-        with open('./manifest-beta.json', 'w') as f:
-            json.dump(manifest, f, indent=4)
-        with open('./package.json', 'w') as f:
-            json.dump(package, f, indent=4)
+        with open('./manifest.json', 'w', encoding='utf-8') as f:
+            json.dump(manifest, f, indent=4, ensure_ascii=False)
+        with open('./manifest-beta.json', 'w', encoding='utf-8') as f:
+            json.dump(manifest, f, indent=4, ensure_ascii=False)
+        with open('./package.json', 'w', encoding='utf-8') as f:
+            json.dump(package, f, indent=4, ensure_ascii=False)
 
     run(['pnpm', 'i'])
     run(['git', 'add', '-u'])

@@ -3,6 +3,7 @@ import * as obsidian from 'obsidian';
 
 import PDFPlus from 'main';
 import { PDFPlusLib } from 'lib';
+import { t } from 'i18n';
 
 
 export class TemplateProcessor {
@@ -16,7 +17,7 @@ export class TemplateProcessor {
         // avoid direct eval
         const evaluated = new Function(...Object.keys(this.variables), `return ${expr};`)(...Object.values(this.variables));
         if (evaluated === undefined) {
-            throw Error(`The expression "${expr}" cannot be evaluated.`);
+            throw Error(t('The expression "%{expr}" cannot be evaluated.', { expr }));
         }
         return evaluated;
     }
@@ -110,7 +111,7 @@ export class PDFPlusTemplateProcessor extends TemplateProcessor {
         }
 
         if (proxyMDs.length > 1) {
-            const msg = `Multiple markdown files are associated with this PDF file:\n${proxyMDs.map(file => '- ' + file.path).join('\n')}\nAborting.`;
+            const msg = t('Multiple markdown files are associated with this PDF file:\n%{files}\nAborting.', { files: proxyMDs.map(file => '- ' + file.path).join('\n') });
             throw Error(msg);
         }
 

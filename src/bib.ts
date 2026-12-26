@@ -5,6 +5,7 @@ import PDFPlus from 'main';
 import { PDFPlusComponent } from 'lib/component';
 import { genId, isCanvas, isEmbed, isHoverPopover, isNonEmbedLike, onModKeyPress, toSingleLine } from 'utils';
 import { PDFViewerChild, PDFJsDestArray, TextContentItem } from 'typings';
+import { t } from 'i18n';
 
 
 export type AnystyleJson = Partial<{
@@ -157,16 +158,16 @@ export class BibliographyManager extends PDFPlusComponent {
                 });
                 anystyleProcess.on('error', (err: Error & { code: string }) => {
                     if ('code' in err && err.code === 'ENOENT') {
-                        const msg = `${plugin.manifest.name}: AnyStyle not found at the path "${anystylePath}".`;
+                        const msg = `${plugin.manifest.name}: ${t('AnyStyle not found at the path "%{anystylePath}".', { anystylePath })}`;
                         if (plugin.settings.anystylePath) {
                             const notice = new Notice(msg, 8000);
-                            notice.noticeEl.appendText(' Click ');
-                            notice.noticeEl.createEl('a', { text: 'here' }, (anchorEl) => {
+                            notice.noticeEl.appendText(t(' Click '));
+                            notice.noticeEl.createEl('a', { text: t('here') }, (anchorEl) => {
                                 anchorEl.addEventListener('click', () => {
                                     plugin.openSettingTab().scrollTo('anystylePath');
                                 });
                             });
-                            notice.noticeEl.appendText(' to update the path.');
+                            notice.noticeEl.appendText(t(' to update the path.'));
                             console.error(msg);
                         }
                         else console.warn(msg);
@@ -348,7 +349,7 @@ export class BibliographyDom extends PDFPlusComponent {
         if (author) {
             this.containerEl.createDiv('', (el) => {
                 el.createDiv('bib-title', (el) => {
-                    el.setText(title?.[0] ?? 'No title');
+                    el.setText(title?.[0] ?? t('No title'));
                 });
                 el.createDiv('bib-author-year', (el) => {
                     const authorText = author
@@ -399,9 +400,9 @@ export class BibliographyDom extends PDFPlusComponent {
                 }
             } else {
                 if (this.bib.initialized) {
-                    this.containerEl.createDiv({ text: 'No bibliography found' });
+                    this.containerEl.createDiv({ text: t('No bibliography found') });
                 } else {
-                    this.containerEl.createDiv({ text: 'Loading...' });
+                    this.containerEl.createDiv({ text: t('Loading...') });
                     this.registerRenderOn('extracted');
                 }
             }
@@ -413,14 +414,14 @@ export class BibliographyDom extends PDFPlusComponent {
                 .onClick(() => {
                     const url = this.bib.getGoogleScholarSearchUrlFromDest(this.destId);
                     if (!url) {
-                        new Notice(`${this.plugin.manifest.name}: ${this.bib.initialized ? 'No bibliography found' : 'Still loading the bibliography information. Please try again later.'}`);
+                        new Notice(`${this.plugin.manifest.name}: ${this.bib.initialized ? t('No bibliography found') : t('Still loading the bibliography information. Please try again later.')}`);
                         return;
                     }
                     window.open(url);
                 });
             new ExtraButtonComponent(el)
                 .setIcon('lucide-settings')
-                .setTooltip('Customize...')
+                .setTooltip(t('Customize...'))
                 .onClick(() => {
                     this.plugin.openSettingTab().scrollToHeading('citation');
                 });

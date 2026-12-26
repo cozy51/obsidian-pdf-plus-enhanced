@@ -3,6 +3,7 @@ import { ButtonComponent, requireApiVersion } from 'obsidian';
 import PDFPlus from 'main';
 import { PDFPlusModal } from './base-modal';
 import { getInstallerVersion, isVersionOlderThan } from 'utils';
+import { t } from 'i18n';
 
 
 // See https://github.com/RyotaUshio/obsidian-pdf-plus/issues/395#issuecomment-2680378913
@@ -22,21 +23,21 @@ export class InstallerVersionModal extends PDFPlusModal {
         super.onOpen();
 
         const name = this.plugin.manifest.name;
-        this.setTitle(`${name}: Obsidian installer update is required`);
+        this.setTitle(`${name}: ${t('Obsidian installer update is required')}`);
         this.contentEl.createEl('p', {
-            text: `Your Obsidian installer (${getInstallerVersion()}) is outdated and is incompatible with the latest ${name}. Please download the latest installer from Obsidian's website and re-install the Obsidian app.`,
+            text: t('Your Obsidian installer (%{version}) is outdated and is incompatible with the latest %{name}. Please download the latest installer from Obsidian\'s website and re-install the Obsidian app.', { version: getInstallerVersion(), name }),
         });
 
         if (!requireApiVersion(minInstallerVersion)) {
             this.contentEl.createEl('p', {
-                text: `Also, in the very near future, Obsidian ${minInstallerVersion} or later will be required for you to be able to keep receiving updates of ${name}.`,
+                text: t('Also, in the very near future, Obsidian %{minInstallerVersion} or later will be required for you to be able to keep receiving updates of %{name}.', { minInstallerVersion, name }),
             });
         }
 
         this.contentEl.createDiv('modal-button-container', (el) => {
             const downloadUrl = 'https://obsidian.md/download';
             new ButtonComponent(el)
-                .setButtonText('Get installer from obsidian.md')
+                .setButtonText(t('Get installer from obsidian.md'))
                 .setTooltip(downloadUrl)
                 .setCta()
                 .onClick(() => {
@@ -45,7 +46,7 @@ export class InstallerVersionModal extends PDFPlusModal {
 
             const helpUrl = 'https://help.obsidian.md/Getting+started/Update+Obsidian#Installer%20updates';
             new ButtonComponent(el)
-                .setButtonText('What is "installer update"? (help.obsidian.md)')
+                .setButtonText(t('What is "installer update"? (help.obsidian.md)'))
                 .setTooltip(helpUrl)
                 .onClick(() => {
                     window.open(helpUrl);

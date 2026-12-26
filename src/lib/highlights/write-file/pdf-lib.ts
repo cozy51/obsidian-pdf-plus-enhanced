@@ -5,13 +5,14 @@ import { PDFPlusLibSubmodule } from 'lib/submodule';
 import { formatAnnotationID, getBorderRadius, hexToRgb } from 'utils';
 import { Rect, DestArray } from 'typings';
 import { IPdfIo, TextMarkupAnnotationSubtype } from '.';
+import { t } from 'i18n';
 
 
 export class PdfLibIO extends PDFPlusLibSubmodule implements IPdfIo {
 
     async addTextMarkupAnnotation(file: TFile, pageNumber: number, rects: Rect[], subtype: TextMarkupAnnotationSubtype, colorName?: string, contents?: string) {
         if (!this.plugin.settings.author) {
-            throw new Error(`${this.plugin.manifest.name}: The author name is not set. Please set it in the plugin settings.`);
+            throw new Error(`${this.plugin.manifest.name}: ${t('The author name is not set. Please set it in the plugin settings.')}`);
         }
 
         return await this.process(file, (pdfDoc) => {
@@ -199,7 +200,7 @@ export class PdfLibIO extends PDFPlusLibSubmodule implements IPdfIo {
                         if (c instanceof PDFNumber) {
                             return Math.round(c.asNumber() * 255);
                         }
-                        throw new Error(`${this.plugin.manifest.name}: Invalid color`);
+                        throw new Error(`${this.plugin.manifest.name}: ${t('Invalid color')}`);
                     });
                     return { r, g, b };
                 }

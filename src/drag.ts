@@ -10,6 +10,7 @@ import PDFPlus from 'main';
 import { isAncestorOf } from 'utils';
 import { PDFOutlineTreeNode, PDFOutlineViewer, PDFViewerChild } from 'typings';
 import { PDFOutlines } from 'lib/outlines';
+import { t } from 'i18n';
 
 
 export const registerOutlineDrag = async (plugin: PDFPlus, pdfOutlineViewer: PDFOutlineViewer, child: PDFViewerChild, file: TFile) => {
@@ -23,7 +24,7 @@ export const registerOutlineDrag = async (plugin: PDFPlus, pdfOutlineViewer: PDF
             const itemTitle = lib.toSingleLine(item.item.title);
             const title = itemTitle
                 ? `${itemTitle.length <= 40 ? itemTitle : itemTitle.slice(0, 39).trim() + '…'}`
-                : 'PDF section';
+                : t('PDF section');
 
             app.dragManager.handleDrag(item.selfEl, (evt) => {
                 app.dragManager.updateSource([item.selfEl], 'is-being-dragged');
@@ -58,7 +59,7 @@ export const registerOutlineDrag = async (plugin: PDFPlus, pdfOutlineViewer: PDF
                             ]);
 
                             if (!destItem || !itemToMove) {
-                                new Notice(`${plugin.manifest.name}: Failed to move the outline item.`);
+                                new Notice(`${plugin.manifest.name}: ${t('Failed to move the outline item.')}`);
                                 return;
                             }
 
@@ -70,7 +71,7 @@ export const registerOutlineDrag = async (plugin: PDFPlus, pdfOutlineViewer: PDF
                     }
 
                     return {
-                        action: `Move into "${title}"`,
+                        action: t('Move into "%{title}"', { title }),
                         dropEffect: 'move',
                         hoverEl: item.el,
                         hoverClass: 'is-being-dragged-over',
@@ -99,7 +100,7 @@ export const registerOutlineDrag = async (plugin: PDFPlus, pdfOutlineViewer: PDF
                     const itemToMove = await outlines?.findPDFjsOutlineTreeNode(draggedItem);
 
                     if (!itemToMove) {
-                        new Notice(`${plugin.manifest.name}: Failed to move the outline item.`);
+                        new Notice(`${plugin.manifest.name}: ${t('Failed to move the outline item.')}`);
                         return;
                     }
 
@@ -112,7 +113,7 @@ export const registerOutlineDrag = async (plugin: PDFPlus, pdfOutlineViewer: PDF
             }
 
             return {
-                action: `Move to top level`,
+                action: t('Move to top level'),
                 dropEffect: 'move',
                 hoverEl: pdfOutlineViewer.childrenEl,
                 hoverClass: 'is-being-dragged-over',
@@ -132,8 +133,8 @@ export const registerThumbnailDrag = (plugin: PDFPlus, child: PDFViewerChild, fi
             const pageLabel = pageView.pageLabel ?? ('' + pageNumber);
             const pageCount = child.pdfViewer.pagesCount;
             const title = ('' + pageNumber === pageLabel)
-                ? `Page ${pageNumber}`
-                : `Page ${pageLabel} (${pageNumber}/${pageCount})`;
+                ? t('Page %{pageNumber}', { pageNumber })
+                : t('Page %{pageLabel} (%{pageNumber}/%{pageCount})', { pageLabel, pageNumber, pageCount });
 
             app.dragManager.handleDrag(div, (evt) => {
                 app.dragManager.updateSource([div], 'is-being-dragged');
@@ -173,7 +174,7 @@ export const registerAnnotationPopupDrag = (plugin: PDFPlus, popupEl: HTMLElemen
                     source: 'pdf-plus',
                     type: 'pdf-annotation',
                     icon: 'lucide-highlighter',
-                    title: 'PDF annotation',
+                    title: t('PDF annotation'),
                     getText: (sourcePath: string) => {
                         return lib.copyLink.getTextToCopy(child, template, undefined, file, page, `#page=${page}&annotation=${id}`, text ?? '', '', sourcePath);
                     }

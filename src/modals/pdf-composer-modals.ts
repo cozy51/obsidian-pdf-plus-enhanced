@@ -3,6 +3,7 @@ import { PDFDocument, PageSizes } from '@cantoo/pdf-lib';
 
 import PDFPlus from 'main';
 import { PDFPlusModal } from 'modals';
+import { t, tRecord } from 'i18n';
 
 
 export class PDFPageDeleteModal extends PDFPlusModal {
@@ -30,16 +31,16 @@ export class PDFPageDeleteModal extends PDFPlusModal {
     onOpen() {
         super.onOpen();
 
-        this.titleEl.setText(`${this.plugin.manifest.name}: delete page`);
-        this.contentEl.createEl('p', { text: 'Are you sure you want to delete this page?' });
+        this.titleEl.setText(`${this.plugin.manifest.name}: ${t('delete page')}`);
+        this.contentEl.createEl('p', { text: t('Are you sure you want to delete this page?') });
         if (!this.plugin.settings.warnEveryAnnotationDelete) {
-            this.contentEl.createEl('p', { cls: 'mod-warning', text: 'There are one or more links pointing to this page.' });
+            this.contentEl.createEl('p', { cls: 'mod-warning', text: t('There are one or more links pointing to this page.') });
         }
 
         new Setting(this.contentEl)
             .addButton((button) => {
                 button
-                    .setButtonText('Delete')
+                    .setButtonText(t('Delete'))
                     .setWarning()
                     .onClick(() => {
                         this.#resolve(true);
@@ -48,7 +49,7 @@ export class PDFPageDeleteModal extends PDFPlusModal {
             })
             .addButton((button) => {
                 button
-                    .setButtonText('Cancel')
+                    .setButtonText(t('Cancel'))
                     .onClick(() => {
                         this.#resolve(false);
                         this.close();
@@ -129,20 +130,20 @@ export class PDFComposerModal extends PDFPlusModal {
 
     onOpen() {
         super.onOpen();
-        this.titleEl.setText(`${this.plugin.manifest.name}: Page composer`);
+        this.titleEl.setText(`${this.plugin.manifest.name}: ${t('Page composer')}`);
 
         let pageLabelUpdateMethod = this.defaultMethod;
         let inPlace = this.defaultInPlace;
 
         if (this.askPageLabelUpdateMethod) {
             new Setting(this.contentEl)
-                .setName('Update the page labels?')
+                .setName(t('Update the page labels?'))
                 .setDesc(createFragment((el) => {
-                    el.createEl('a', { text: 'Learn more', href: 'https://github.com/RyotaUshio/obsidian-pdf-plus/wiki/Page-labels' });
+                    el.createEl('a', { text: t('Learn more'), href: 'https://github.com/RyotaUshio/obsidian-pdf-plus/wiki/Page-labels' });
                 }))
                 .addDropdown((dropdown) => {
                     dropdown
-                        .addOptions(PAGE_LABEL_UPDATE_METHODS)
+                        .addOptions(tRecord(PAGE_LABEL_UPDATE_METHODS))
                         .setValue(pageLabelUpdateMethod)
                         .onChange((value: PageLabelUpdateMethod) => {
                             pageLabelUpdateMethod = value;
@@ -152,7 +153,7 @@ export class PDFComposerModal extends PDFPlusModal {
 
         if (this.askInPlace) {
             new Setting(this.contentEl)
-                .setName('Remove pages from original file?')
+                .setName(t('Remove pages from original file?'))
                 .addToggle((toggle) => {
                     toggle
                         .setValue(inPlace)
@@ -165,7 +166,7 @@ export class PDFComposerModal extends PDFPlusModal {
         new Setting(this.contentEl)
             .addButton((button) => {
                 button
-                    .setButtonText('Proceed')
+                    .setButtonText(t('Proceed'))
                     .setCta()
                     .onClick(() => {
                         if (pageLabelUpdateMethod === 'keep' || pageLabelUpdateMethod === 'update') {
@@ -177,7 +178,7 @@ export class PDFComposerModal extends PDFPlusModal {
             })
             .addButton((button) => {
                 button
-                    .setButtonText('Cancel')
+                    .setButtonText(t('Cancel'))
                     .onClick(() => {
                         this.#resolve(null);
                         this.close();
@@ -207,10 +208,10 @@ export class PDFCreateModal extends PDFPlusModal {
     onOpen() {
         super.onOpen();
 
-        this.titleEl.setText(`${this.plugin.manifest.name}: Create new PDF`);
+        this.titleEl.setText(`${this.plugin.manifest.name}: ${t('Create new PDF')}`);
 
         this.addSetting()
-            .setName('Page size')
+            .setName(t('Page size'))
             .addDropdown((dropdown) => {
                 Object.keys(PageSizes)
                     .forEach((key) => dropdown.addOption(key, key));
@@ -225,11 +226,11 @@ export class PDFCreateModal extends PDFPlusModal {
             });
 
         this.addSetting()
-            .setName('Orientation')
+            .setName(t('Orientation'))
             .addDropdown((dropdown) => {
                 dropdown
-                    .addOption('portrait', 'Portrait')
-                    .addOption('landscape', 'Landscape')
+                    .addOption('portrait', t('Portrait'))
+                    .addOption('landscape', t('Landscape'))
                     .setValue(this.orientation)
                     .onChange((value) => {
                         if (value === 'portrait' || value === 'landscape') {
@@ -241,7 +242,7 @@ export class PDFCreateModal extends PDFPlusModal {
         this.addSetting()
             .addButton((button) => {
                 button
-                    .setButtonText('Create')
+                    .setButtonText(t('Create'))
                     .setCta()
                     .then((button) => {
                         setTimeout(() => button.buttonEl.focus());
@@ -254,7 +255,7 @@ export class PDFCreateModal extends PDFPlusModal {
             })
             .addButton((button) => {
                 button
-                    .setButtonText('Cancel')
+                    .setButtonText(t('Cancel'))
                     .onClick(() => {
                         this.close();
                     });

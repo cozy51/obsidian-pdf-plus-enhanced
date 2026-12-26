@@ -4,6 +4,7 @@ import PDFPlus from 'main';
 import { KeysOfType, getEventCoords, isHexString, showMenuUnderParentEl, isTargetHTMLElement } from 'utils';
 import { PDFViewerChild, Rect } from 'typings';
 import { PDFPlusComponent } from 'lib/component';
+import { t, tColorName, tFormatName } from 'i18n';
 
 
 export type ColorPaletteState = Pick<ColorPalette, 'selectedColorName' | 'actionIndex' | 'displayTextFormatIndex' | 'writeFile'>;
@@ -126,7 +127,7 @@ export class ColorPalette extends PDFPlusComponent {
             const menu = new Menu()
                 .addItem((item) => {
                     item.setIcon('lucide-settings')
-                        .setTitle('Customize...')
+                        .setTitle(t('Customize...'))
                         .onClick(() => {
                             this.plugin.openSettingTab()
                                 .scrollTo('colors');
@@ -232,14 +233,14 @@ export class ColorPalette extends PDFPlusComponent {
     }
 
     addCopyActionDropdown(paletteEl: HTMLElement) {
-        let tooltip = 'Link copy format';
+        let tooltip = t('Link copy format');
         if (!this.plugin.settings.colorPaletteInToolbar) {
-            tooltip = `${this.plugin.manifest.name}: link copy options (trigger via hotkeys)`;
+            tooltip = `${this.plugin.manifest.name}: ${t('link copy options (trigger via hotkeys)')}`;
         }
 
         const buttonEl = this.addDropdown(
             paletteEl,
-            this.plugin.settings.copyCommands.map((cmd) => cmd.name),
+            this.plugin.settings.copyCommands.map((cmd) => tFormatName(cmd.name)),
             'actionIndex',
             tooltip,
             () => {
@@ -250,7 +251,7 @@ export class ColorPalette extends PDFPlusComponent {
             },
             (menu) => {
                 menu.addItem((item) => {
-                    item.setTitle('Customize...')
+                    item.setTitle(t('Customize...'))
                         .setIcon('lucide-settings')
                         .onClick(() => {
                             this.plugin.openSettingTab()
@@ -266,9 +267,9 @@ export class ColorPalette extends PDFPlusComponent {
     addDisplayTextFormatDropdown(paletteEl: HTMLElement) {
         const buttonEl = this.addDropdown(
             paletteEl,
-            this.plugin.settings.displayTextFormats.map((format) => format.name),
+            this.plugin.settings.displayTextFormats.map((format) => tFormatName(format.name)),
             'displayTextFormatIndex',
-            `Display text format`,
+            t('Display text format'),
             () => {
                 if (this.plugin.settings.syncDisplayTextFormat && this.plugin.settings.syncDefaultDisplayTextFormat) {
                     this.plugin.settings.defaultDisplayTextFormatIndex = this.displayTextFormatIndex;
@@ -276,7 +277,7 @@ export class ColorPalette extends PDFPlusComponent {
             },
             (menu) => {
                 menu.addItem((item) => {
-                    item.setTitle('Customize...')
+                    item.setTitle(t('Customize...'))
                         .setIcon('lucide-settings')
                         .onClick(() => {
                             this.plugin.openSettingTab()
@@ -294,7 +295,7 @@ export class ColorPalette extends PDFPlusComponent {
 
         this.writeFileButtonEl = paletteEl.createDiv('clickable-icon', (el) => {
             setIcon(el, 'lucide-edit');
-            setTooltip(el, `Add ${this.plugin.settings.selectionBacklinkVisualizeStyle}s to file directly`);
+            setTooltip(el, t('Add %{style}s to file directly', { style: t(this.plugin.settings.selectionBacklinkVisualizeStyle) }));
             el.toggleClass('is-disabled', !this.lib.isEditable(this.child));
 
             let shown = false;
@@ -305,7 +306,7 @@ export class ColorPalette extends PDFPlusComponent {
                     const menu = new Menu()
                         .addItem((item) => {
                             item.setIcon('lucide-settings')
-                                .setTitle('Enable PDF editing...')
+                                .setTitle(t('Enable PDF editing...'))
                                 .onClick(() => {
                                     this.plugin.openSettingTab()
                                         .scrollToHeading('edit');
@@ -336,7 +337,7 @@ export class ColorPalette extends PDFPlusComponent {
                 if (this.lib.isEditable(this.child)) {
                     menu.addItem((item) => {
                         item.setIcon('lucide-settings')
-                            .setTitle('Customize...')
+                            .setTitle(t('Customize...'))
                             .onClick(() => {
                                 this.plugin.openSettingTab()
                                     .scrollToHeading('annot');
@@ -345,7 +346,7 @@ export class ColorPalette extends PDFPlusComponent {
                 }
                 menu.addItem((item) => {
                     item.setIcon('lucide-settings')
-                        .setTitle(this.lib.isEditable(this.child) ? 'Disable PDF editing...' : 'Enable PDF editing...')
+                        .setTitle(this.lib.isEditable(this.child) ? t('Disable PDF editing...') : t('Enable PDF editing...'))
                         .onClick(() => {
                             this.plugin.openSettingTab()
                                 .scrollToHeading('edit');
@@ -377,7 +378,7 @@ export class ColorPalette extends PDFPlusComponent {
 
         this.importButtonEl = paletteEl.createDiv('clickable-icon', (el) => {
             setIcon(el, 'lucide-import');
-            setTooltip(el, `Import external PDF into vault`);
+            setTooltip(el, t('Import external PDF into vault'));
             el.addEventListener('click', () => {
                 this.importFile();
             });
@@ -399,7 +400,7 @@ export class ColorPalette extends PDFPlusComponent {
         if (!url || !file) return;
 
         if (!Platform.isDesktopApp && url.startsWith(Platform.resourcePathPrefix)) {
-            new Notice(`${this.plugin.manifest.name}: Importing local PDFs outside the vault is supported only on the desktop app.`);
+            new Notice(`${this.plugin.manifest.name}: ${t('Importing local PDFs outside the vault is supported only on the desktop app.')}`);
             return;
         }
 
@@ -412,11 +413,11 @@ export class ColorPalette extends PDFPlusComponent {
             if (this.paletteEl) {
                 this.addWriteFileToggle(this.paletteEl);
             }
-            new Notice(`${this.plugin.manifest.name}: Successfully imported the PDF file into the vault.`);
+            new Notice(`${this.plugin.manifest.name}: ${t('Successfully imported the PDF file into the vault.')}`);
             return;
         }
 
-        new Notice(`${this.plugin.manifest.name}: Import failed. Response status: ${res.status}`);
+        new Notice(`${this.plugin.manifest.name}: ${t('Import failed. Response status: %{status}', { status: res.status })}`);
     }
 
     setWriteFile(value: boolean) {
@@ -427,7 +428,7 @@ export class ColorPalette extends PDFPlusComponent {
     addCropButton(paletteEl: HTMLElement) {
         this.cropButtonEl = paletteEl.createDiv('clickable-icon pdf-plus-rect-select', (el) => {
             setIcon(el, 'lucide-box-select');
-            setTooltip(el, 'Copy embed link to rectangular selection');
+            setTooltip(el, t('Copy embed link to rectangular selection'));
 
             el.addEventListener('click', () => {
                 this.startRectangularSelection(false);
@@ -440,7 +441,7 @@ export class ColorPalette extends PDFPlusComponent {
                 const menu = new Menu()
                     .addItem((item) => {
                         item.setIcon('lucide-settings')
-                            .setTitle('Customize...')
+                            .setTitle(t('Customize...'))
                             .onClick(() => {
                                 this.plugin.openSettingTab()
                                     .scrollToHeading('rect');
@@ -604,11 +605,11 @@ export class ColorPalette extends PDFPlusComponent {
 
     setTooltipToActionItem(itemEl: HTMLElement, name: string | null) {
         const pickerEl = itemEl.querySelector<HTMLInputElement>(':scope > .' + ColorPalette.CLS + '-item-inner')!;
-        const commandName = this.plugin.settings.copyCommands[this.actionIndex].name;
+        const commandName = tFormatName(this.plugin.settings.copyCommands[this.actionIndex].name);
         const quiet = this.plugin.settings.quietColorPaletteTooltip;
         const tooltip = name !== null
-            ? (quiet ? name : `Copy link with format "${commandName}" & add ${name.toLowerCase()} ${this.plugin.settings.selectionBacklinkVisualizeStyle}`)
-            : (quiet ? 'No color specified' : `Copy link with "${commandName}" format without specifying color`);
+            ? (quiet ? tColorName(name) : t('Copy link with format "%{commandName}" & add %{colorName} %{style}', { commandName, colorName: tColorName(name.toLowerCase()), style: t(this.plugin.settings.selectionBacklinkVisualizeStyle) }))
+            : (quiet ? t('No color specified') : t('Copy link with "%{commandName}" format without specifying color', { commandName }));
         setTooltip(pickerEl, tooltip);
     }
 

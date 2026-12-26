@@ -4,6 +4,7 @@ import { VimBindings } from './vim';
 import { VimBindingsMode } from './mode';
 import { ExCommand, exCommands } from './ex-commands';
 import { FuzzyInputSuggest } from 'utils';
+import { t } from 'i18n';
 
 
 type ErrorReportMethod = 'notice' | 'console.error' | 'console.warn';
@@ -24,7 +25,7 @@ export class VimCommandLineMode extends VimBindingsMode {
             this.register(() => el.remove());
             el.appendText(':');
             this.inputEl = el.createEl('input', { cls: 'pdf-plus-vim-command-input' }, (inputEl) => {
-                inputEl.placeholder = 'type a command or page number...';
+                inputEl.placeholder = t('type a command or page number...');
 
                 inputEl.addEventListener('focusout', () => {
                     setTimeout(() => {
@@ -107,7 +108,7 @@ export class VimCommandLineMode extends VimBindingsMode {
         // shell command
         if (cmd.startsWith('!')) {
             if (!Platform.isDesktopApp) {
-                this.reportError(`${this.plugin.manifest.name} (Vim mode): Shell command is not supported on mobile`, options.error!);
+                this.reportError(`${this.plugin.manifest.name} (${t('Vim mode')}): ${t('Shell command is not supported on mobile')}`, options.error!);
                 return;
             }
 
@@ -134,13 +135,13 @@ export class VimCommandLineMode extends VimBindingsMode {
         const excmd = this.findCommand(excmdName);
         if (excmd) {
             if (excmd.minNargs && args.length < excmd.minNargs) {
-                this.reportError(`${this.plugin.manifest.name} (Vim mode): Expected ${excmd.minNargs} or more arguments for command "${excmd.id}" but got ${args.length}`, options.error!);
+                this.reportError(`${this.plugin.manifest.name} (${t('Vim mode')}): ${t('Expected %{minNargs} or more arguments for command "%{id}" but got %{length}', { minNargs: excmd.minNargs, id: excmd.id, length: args.length })}`, options.error!);
                 return;
             }
             return excmd.func(...args);
         }
 
-        this.reportError(`${this.plugin.manifest.name} (Vim mode): Unknown command "${cmd}"`, options.error!);
+        this.reportError(`${this.plugin.manifest.name} (${t('Vim mode')}): ${t('Unknown command "%{cmd}"', { cmd })}`, options.error!);
     }
 
     findCommand(excmdName: string) {
@@ -156,7 +157,7 @@ export class VimCommandLineMode extends VimBindingsMode {
             try {
                 this.executeCommand(cmd);
             } catch (err) {
-                new Notice(`${this.plugin.manifest.name} (Vim mode): Error occurred while executing the command : ${err}`);
+                new Notice(`${this.plugin.manifest.name} (${t('Vim mode')}): ${t('Error occurred while executing the command : %{err}', { err })}`);
                 console.error(err);
             }
         }
