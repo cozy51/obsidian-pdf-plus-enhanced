@@ -67,7 +67,11 @@ Obsidianの公式プラグイン一覧には登録していません。次のど
 
 1. コミュニティプラグインから「BRAT」をインストールして有効にします。
 2. BRATの設定で「Add beta plugin」を選びます。
-3. `cozy51/obsidian-pdf-plus-enhanced` と入力して追加します。
+3. `cozy51/obsidian-pdf-plus-enhanced` と入力し、バージョンは最新版（Latest version）を選んで追加します。特定のバージョンを選ぶと固定され、更新されません。
+
+すぐに更新したいときは、コマンドパレットでBRATの更新確認コマンド（「Check for updates to all beta plugins and UPDATE」など）を実行してください。更新しても設定は残ります。
+
+手動でインストールした場合も、同じ手順でBRATに追加すれば、以後はBRATで更新できます。
 
 ## ハイライトの2つの方法
 
