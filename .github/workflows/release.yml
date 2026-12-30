@@ -2,11 +2,19 @@ name: Release Obsidian plugin
 
 on:
   push:
+    # Publishes the version in manifest.json if it has not been released yet.
+    # BRAT installs and updates the plugin from these releases.
+    branches:
+      - main
     tags:
       - "[0-9]+.[0-9]+.[0-9]+*"
 
 permissions:
   contents: write
+
+# The release script pushes both main and a tag, so avoid releasing the same version twice
+concurrency:
+  group: release
 
 jobs:
   build:
@@ -15,29 +23,47 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Decide the version to release
+        id: version
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            case "$GITHUB_REF_NAME" in
+              *beta*) manifest=manifest-beta.json ;;
+              *) manifest=manifest.json ;;
+            esac
+            version=$(jq -r .version "$manifest")
+            if [ "$version" != "$GITHUB_REF_NAME" ]; then
+              echo "::error::The tag is $GITHUB_REF_NAME, but the version in $manifest is $version."
+              exit 1
+            fi
+          else
+            version=$(jq -r .version manifest.json)
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+          if gh release view "$version" > /dev/null 2>&1; then
+            echo "$version has already been released."
+            echo "released=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "released=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Setup pnpm
+        if: steps.version.outputs.released == 'false'
         uses: pnpm/action-setup@v4
         with:
           version: 9
 
       - name: Use Node.js
+        if: steps.version.outputs.released == 'false'
         uses: actions/setup-node@v4
         with:
           node-version: "22.x"
 
-      - name: Check that the tag matches the version of the plugin
-        run: |
-          case "$GITHUB_REF_NAME" in
-            *beta*) manifest=manifest-beta.json ;;
-            *) manifest=manifest.json ;;
-          esac
-          version=$(jq -r .version "$manifest")
-          if [ "$version" != "$GITHUB_REF_NAME" ]; then
-            echo "::error::The tag is $GITHUB_REF_NAME, but the version in $manifest is $version."
-            exit 1
-          fi
-
       - name: Build plugin
+        if: steps.version.outputs.released == 'false'
         run: |
           pnpm install --frozen-lockfile
           pnpm lint
@@ -46,22 +72,25 @@ jobs:
           pnpm build
 
       - name: Create release
+        if: steps.version.outputs.released == 'false'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
           # The section of this version in CHANGELOG.md is used as the release note
-          awk -v heading="## $GITHUB_REF_NAME" '/^## /{ found = ($0 == heading); next } found' CHANGELOG.md > release-notes.md
+          awk -v heading="## $VERSION" '/^## /{ found = ($0 == heading); next } found' CHANGELOG.md > release-notes.md
 
           options=()
-          case "$GITHUB_REF_NAME" in
+          case "$VERSION" in
             *beta*)
               options+=(--prerelease)
               cp manifest-beta.json manifest.json
               ;;
           esac
 
-          gh release create "$GITHUB_REF_NAME" \
-            --title="$GITHUB_REF_NAME" \
+          gh release create "$VERSION" \
+            --target "$GITHUB_SHA" \
+            --title="$VERSION" \
             --notes-file release-notes.md \
             "${options[@]}" \
             main.js manifest.json styles.css

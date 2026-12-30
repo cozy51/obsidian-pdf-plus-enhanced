@@ -112,16 +112,26 @@ pnpm upstream:check
 1. 次のファイルのバージョンをそろえます：`manifest.json`、`manifest-beta.json`、`package.json`
 2. `minAppVersion` を変えたときは、`versions.json` に追加します。
 3. `CHANGELOG.md` に `## <version>` の見出しで変更点を書きます。この内容がリリースノートになります。
-4. `main` に反映した後、同じバージョンのタグをpushします。
+4. `main` に反映します。
 
-   ```bash
-   git tag -a <version> -m <version>
-   ```
+`manifest.json` のバージョンがまだリリースされていなければ、GitHub Actionsが検査とビルドを行い、タグを作成し、`main.js`、`manifest.json`、`styles.css` を付けてリリースを公開します。タグを手動でpushする必要はありません。バージョンを変えずに `main` に反映した場合は、何も公開しません。
 
-   ```bash
-   git push origin <version>
-   ```
+BRATはこのリリースを見て、インストールと更新を行います。**バージョンを上げないと、BRATの利用者に変更は届きません。** タグに `v` は付けません。
 
-GitHub Actionsが検査とビルドを行い、`main.js`、`manifest.json`、`styles.css` を付けてリリースを公開します。タグと `manifest.json` のバージョンが違う場合は、公開せずに失敗します。タグに `v` は付けません。
+### ベータ版を公開する
+
+`manifest-beta.json` のバージョンだけを `1.1.0-beta.1` のように変え、`CHANGELOG.md` に同じ見出しを書いてから、同じ名前のタグをpushします。プレリリースとして公開されます。タグと `manifest-beta.json` のバージョンが違う場合は、公開せずに失敗します。
+
+```bash
+git tag -a <version> -m <version>
+```
+
+```bash
+git push origin <version>
+```
+
+BRATで「Latest version」を選んでいる利用者には、ベータ版も届きます。
+
+### `release` スクリプト
 
 オリジナル版の `release` スクリプトも使えます。バージョンの更新からタグのpushまでを一度に行うので、先に `CHANGELOG.md` をコミットしてください。
